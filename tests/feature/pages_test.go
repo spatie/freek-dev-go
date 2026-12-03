@@ -4,13 +4,33 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/spatie/freek-dev-go/bootstrap"
 	"github.com/spatie/freek-dev-go/tests"
 	"go.laravel.com/db"
+	"go.laravel.com/laraveltest"
 )
+
+func TestBundledPublicFixtureRemainsUsableReadOnly(t *testing.T) {
+	data, err := os.ReadFile("../../database/fixtures/public-preview.sqlite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "public-fixture.sqlite")
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	client := laraveltest.New(t, bootstrap.Options(), laraveltest.Env(map[string]string{
+		"APP_ENV": "testing", "DATABASE_URL": "sqlite:" + path, "BLOG_DISPOSABLE": "false", "BLOG_READONLY": "true", "OTEL_SDK_DISABLED": "true",
+	}))
+	client.Get("/").AssertOK().AssertDontSee("Popular articles")
+	client.Get("/sitemap.xml").AssertOK()
+	client.Get("/password/reset").AssertOK().AssertSee("disabled in this preview")
+}
 
 func TestSitemapIncludesPublicArticlesWithBrusselsDates(t *testing.T) {
 	client := tests.New(t)
