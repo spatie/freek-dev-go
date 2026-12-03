@@ -15,6 +15,7 @@ type Services struct {
 	Fixture        bool
 	Experimental   bool
 	PasswordResets bool
+	Uploads        bool
 	TrackedDomains []string
 	AssetURL       string
 	HealthSecret   string
@@ -26,6 +27,7 @@ func New(env *config.Env, app *laravel.App) Services {
 		Fixture:        env.Bool("BLOG_DISPOSABLE", false),
 		Experimental:   env.Bool("BLOG_EXPERIMENTAL", false),
 		PasswordResets: env.Bool("BLOG_PASSWORD_RESETS", false),
+		Uploads:        env.Bool("BLOG_UPLOADS", false),
 		TrackedDomains: env.List("UTM_TRACKED_DOMAINS"),
 		AssetURL:       strings.TrimRight(env.String("OBJECT_STORAGE_URL", ""), "/"),
 		HealthSecret:   env.String("OH_DEAR_HEALTH_CHECK_SECRET", ""),

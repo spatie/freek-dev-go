@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"fmt"
 	"strings"
 	"time"
 
@@ -30,6 +31,9 @@ func Options() laravel.Options {
 			cfg.Session.Cookie = "freek_go_preview_session"
 			cfg.Cache.Store = "memory"
 			cfg.Queue.Default = "sync"
+			if env.Bool("BLOG_DISPOSABLE", false) {
+				cfg.Filesystems.Disks["object-storage"] = config.LocalDisk{Root: "storage/app/preview-uploads", Mount: "/preview-uploads", Public: true}
+			}
 			if !env.Bool("BLOG_PASSWORD_RESETS", false) {
 				cfg.Mail.Mailer = "log"
 			}
@@ -43,7 +47,15 @@ func Options() laravel.Options {
 			}
 		},
 		Services: laravel.BuildServices(services.New),
-		Register: func(app *laravel.Registrar) error { return services.Validate(app.Env()) },
+		Register: func(app *laravel.Registrar) error {
+			if app.Env().Bool("BLOG_UPLOADS", false) && !app.Env().Bool("BLOG_DISPOSABLE", false) {
+				disk, ok := app.Config().Filesystems.Disks["object-storage"].(config.CloudDisk)
+				if !ok || disk.URL == "" {
+					return fmt.Errorf("uploads require a public object-storage Cloud disk outside disposable fixtures")
+				}
+			}
+			return services.Validate(app.Env())
+		},
 		Packages: []laravel.Package{
 			tags.New(func(c *tags.Config) { c.Migrate = false }),
 			responsecache.New(func(c *responsecache.Config) {

@@ -9,6 +9,7 @@ import (
 
 	"github.com/spatie/freek-dev-go/handlers/admin"
 	"github.com/spatie/freek-dev-go/handlers/feeds"
+	postsmcp "github.com/spatie/freek-dev-go/handlers/mcp"
 	"github.com/spatie/freek-dev-go/handlers/newsletter"
 	"github.com/spatie/freek-dev-go/handlers/pages"
 	"github.com/spatie/freek-dev-go/handlers/passwords"
@@ -20,6 +21,7 @@ import (
 )
 
 func Public(route *routing.Router, cfg *config.Config) {
+	route.Handle("/mcp/posts", postsmcp.Handler()).Middleware(blogmiddleware.MCP{})
 	public := route.Middleware(blogmiddleware.PublicCache{}, responsecache.CacheResponse{})
 	public.Get("/", posts.Index)
 	public.Get("/originals", posts.Index)
@@ -67,6 +69,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		protected.Get(path, func(r *web.Request) *web.Response { return web.Redirect("/admin/posts") })
 	}
 	protected.Post("/admin/markdown-preview", admin.Markdown)
+	protected.Post("/admin/attachments", admin.Upload)
+	protected.Post("/admin/load-tweet", admin.LoadTweet)
 	protected.Get("/admin/search", admin.Search)
 	protected.Get("/admin/{resource}", admin.Index)
 	protected.Get("/admin/{resource}/create", admin.Form)

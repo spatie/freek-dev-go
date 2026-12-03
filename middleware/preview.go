@@ -15,7 +15,7 @@ import (
 type Preview struct{}
 
 func (Preview) Handle(r *web.Request, next web.Next) *web.Response {
-	if r.Method != http.MethodGet && r.Method != http.MethodHead && services.From(r).ReadOnly {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead && r.URL.Path != "/mcp/posts" && services.From(r).ReadOnly {
 		return web.Text("This preview is read-only. No production data was changed.").WithStatus(http.StatusForbidden).WithHeader("Cache-Control", "private, no-store").WithHeader("X-Robots-Tag", "noindex, nofollow")
 	}
 	res := next(r)

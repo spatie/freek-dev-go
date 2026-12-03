@@ -105,6 +105,7 @@ func Render(r *web.Request, name string, data map[string]any) *web.Response {
 		"path":           r.URL.Path,
 		"readonly_copy":  true,
 		"experimental":   services.From(r).Experimental,
+		"uploads":        services.From(r).Uploads,
 		"page_canonical": base + r.URL.Path,
 		"url": func(value string) string {
 			if value == "" {
