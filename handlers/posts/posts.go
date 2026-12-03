@@ -106,7 +106,7 @@ func render(r *web.Request, p models.Post) *web.Response {
 		canonical = *p.ExternalURL
 	}
 	shareURL := base + p.Path()
-	data := map[string]any{"post": articles[0], "archived": p.Archived, "canonical": canonical, "share_url": shareURL, "share_x": "https://x.com/intent/tweet?" + url.Values{"url": {shareURL}, "text": {p.Title}}.Encode(), "share_linkedin": "https://www.linkedin.com/sharing/share-offsite/?" + url.Values{"url": {shareURL}}.Encode()}
+	data := map[string]any{"post": articles[0], "og_disabled": !p.Published || p.Archived, "archived": p.Archived, "canonical": canonical, "share_url": shareURL, "share_x": "https://x.com/intent/tweet?" + url.Values{"url": {shareURL}, "text": {p.Title}}.Encode(), "share_linkedin": "https://www.linkedin.com/sharing/share-offsite/?" + url.Values{"url": {shareURL}}.Encode()}
 	if p.PublishDate != nil {
 		for _, dir := range []struct{ Name, Op, Order string }{{"previous", "<", "desc"}, {"next", ">", "asc"}} {
 			query := models.Published().Where("publish_date", dir.Op, *p.PublishDate).Reorder()

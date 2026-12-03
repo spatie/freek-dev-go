@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	responsecache "github.com/spatie/laravel-responsecache-go"
+	suspiciouslogin "github.com/spatie/laravel-suspicious-login-go"
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
 
@@ -24,6 +25,15 @@ func (Preview) Handle(r *web.Request, next web.Next) *web.Response {
 }
 
 type NoStore struct{}
+
+type LoginDevice struct{}
+
+func (LoginDevice) Handle(r *web.Request, next web.Next) *web.Response {
+	if !services.From(r).LoginMonitoring || services.From(r).ReadOnly {
+		return next(r)
+	}
+	return (suspiciouslogin.DeviceCookie{}).Handle(r, next)
+}
 
 type ExperimentalWrites struct{}
 
@@ -59,7 +69,7 @@ type GuestProfile struct{ responsecache.DefaultProfile }
 
 func (GuestProfile) Suffix(*web.Request) string { return "" }
 func (GuestProfile) ShouldCacheRequest(r *web.Request) bool {
-	return r.Method == http.MethodGet && !r.URL.Query().Has("preview_secret") && !r.URL.Query().Has("signature")
+	return r.Method == http.MethodGet && !r.URL.Query().Has("preview_secret") && !r.URL.Query().Has("signature") && !r.URL.Query().Has("ogimage")
 }
 func (GuestProfile) ShouldCacheResponse(res *web.Response) bool {
 	return (res.Status == 0 || res.Status == 200) && !strings.Contains(res.Header.Get("Cache-Control"), "no-store") && len(res.Cookies()) == 0

@@ -1,5 +1,7 @@
 # Freek.dev Go preview
 
+This was an experimental Go port of freek.dev. It is no longer maintained. The preview app has been retired, and this public repository is archived for reference.
+
 An experimental port of freek.dev to Laravel for Go. This is not the active blog and is not ready to replace it.
 
 The PHP application defines behavior and design. The Rust port supplies the current HTML, styles, scripts, assets, and porting fixtures. Gonja renders the existing Jinja templates with autoescaping enabled, so porting the backend does not require a frontend rewrite.

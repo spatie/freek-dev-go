@@ -75,5 +75,6 @@ func BackgroundTicks() []laravel.Tick {
 	return []laravel.Tick{
 		{Name: "blog:edge-purge", Every: 5 * time.Second, When: serverOnly, Run: RetryEdgePurge},
 		{Name: "blog:popular-posts", Every: time.Minute, When: serverOnly, Run: RefreshPopularPosts},
+		{Name: "blog:og-images", Every: 5 * time.Second, When: serverOnly, Run: ReconcileOGImages},
 	}
 }

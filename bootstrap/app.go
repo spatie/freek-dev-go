@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	csp "github.com/spatie/laravel-csp-go"
 	health "github.com/spatie/laravel-health-go"
 	mailcoachmailer "github.com/spatie/laravel-mailcoach-mailer-go"
 	mailcoachlaravel "github.com/spatie/laravel-mailcoach-sdk-go/laravel"
@@ -76,6 +77,10 @@ func Options() laravel.Options {
 			return services.Validate(app.Env())
 		},
 		Packages: []laravel.Package{
+			services.OGImagePackage{},
+			services.LoginMonitoringPackage{},
+			services.BackupPackage{},
+			services.CSPPackage{},
 			services.AvatarLibrary{},
 			services.AnalyticsPackage{},
 			tags.New(func(c *tags.Config) { c.Migrate = false }),
@@ -89,19 +94,22 @@ func Options() laravel.Options {
 				c.NotificationsEnabled = false
 				c.Stores = []health.ResultStore{&health.MemoryStore{}}
 				c.FreshResults = true
+				c.TreatSkippedAsFailure = false
 				c.JSONFailureStatus = 503
 				if c.OhDearSecret != "" {
 					c.OhDearPath = "/health"
 				}
-				c.Checks = []health.Registration{health.Register("Database", health.DatabaseCheck{}), health.Register("DebugMode", health.DebugModeCheck{Expected: false}), health.Register("Environment", health.EnvironmentCheck{Expected: "production"})}
+				c.Checks = []health.Registration{health.Register("Database", health.DatabaseCheck{}), health.Register("DebugMode", health.DebugModeCheck{Expected: false}), health.Register("Environment", health.EnvironmentCheck{Expected: "production"}), health.Register("SuspiciousLogin", services.SuspiciousLoginCheck{})}
 			}),
 		},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Global.Append(blogmiddleware.Preview{})
+			m.Global.Append(csp.AddCspHeaders{})
 			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(blogmiddleware.LoginDevice{})
 			m.Web.Append(blogmiddleware.NoStore{})
 			m.Web.Append(blogmiddleware.ExperimentalWrites{})
 		},
-		Commands: []laravel.Command{&commands.Fixtures{}, &commands.GenerateEmbeddings{}, &commands.ComputeRelatedPosts{}},
+		Commands: []laravel.Command{&commands.Fixtures{}, &commands.GenerateEmbeddings{}, &commands.ComputeRelatedPosts{}, &commands.GenerateOGImages{}, &commands.ClearOGImages{}, &commands.PreheatOGImages{}},
 	}
 }

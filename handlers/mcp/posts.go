@@ -211,9 +211,11 @@ func savePost(ctx context.Context, input arguments, id int64) (any, error) {
 			for _, value := range input["tags"].([]any) {
 				names = append(names, value.(string))
 			}
-			return tags.Sync(ctx, &models.Post{ID: id}, tags.Names(names...))
+			if err := tags.Sync(ctx, &models.Post{ID: id}, tags.Names(names...)); err != nil {
+				return err
+			}
 		}
-		return nil
+		return services.RequestOGImage(ctx, id)
 	})
 	if err != nil {
 		return nil, err

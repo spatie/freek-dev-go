@@ -450,7 +450,10 @@ func Save(r *web.Request) *web.Response {
 					names = append(names, name)
 				}
 			}
-			return bound.Sync(ctx, tags.Names(names...))
+			if err := bound.Sync(ctx, tags.Names(names...)); err != nil {
+				return err
+			}
+			return services.RequestOGImage(ctx, id)
 		}
 		return nil
 	})

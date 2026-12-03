@@ -1,11 +1,13 @@
 package sessions
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/spatie/freek-dev-go/models"
 	"github.com/spatie/freek-dev-go/resources"
 	"github.com/spatie/freek-dev-go/services"
+	suspiciouslogin "github.com/spatie/laravel-suspicious-login-go"
 	"go.laravel.com/auth"
 	"go.laravel.com/cookie"
 	"go.laravel.com/hash"
@@ -46,7 +48,13 @@ func Store(r *web.Request) *web.Response {
 	if services.From(r).Experimental && form.Email != "freek@spatie.be" {
 		return web.Abort(403)
 	}
-	if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
+	authenticator := suspiciouslogin.Authenticator[models.User]{
+		Users: auth.ModelUsers[models.User]{}, Guard: "web",
+		Identify: func(user *models.User) suspiciouslogin.User {
+			return suspiciouslogin.User{Type: "go-blog:" + user.MorphName(), ID: strconv.FormatInt(user.ID, 10)}
+		},
+	}
+	if err := authenticator.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
 		if hitErr := rate.Hit(r, key, limit); hitErr != nil {
 			return web.Fail(hitErr)
 		}

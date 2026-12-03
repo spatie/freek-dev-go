@@ -7,15 +7,20 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/nikolalohinski/gonja/v2 v2.10.0
 	github.com/spatie/laravel-analytics-go v0.1.0
+	github.com/spatie/laravel-backup-go v0.1.0
+	github.com/spatie/laravel-csp-go v0.1.0
 	github.com/spatie/laravel-feed-go v0.1.0
 	github.com/spatie/laravel-health-go v0.1.1
 	github.com/spatie/laravel-mailcoach-mailer-go v0.1.1
 	github.com/spatie/laravel-mailcoach-sdk-go v0.1.0
 	github.com/spatie/laravel-markdown-go v0.1.2
 	github.com/spatie/laravel-medialibrary-go v0.1.0
+	github.com/spatie/laravel-og-image-go v0.1.0
 	github.com/spatie/laravel-responsecache-go v0.1.0
 	github.com/spatie/laravel-sitemap-go v0.1.0
+	github.com/spatie/laravel-suspicious-login-go v0.1.1
 	github.com/spatie/laravel-tags-go v0.1.2
+	github.com/spatie/ray-go v0.1.0
 	go.laravel.com v0.1.1
 	golang.org/x/image v0.48.0
 	google.golang.org/api v0.317.0
@@ -55,6 +60,8 @@ require (
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/modern-go/reflect2 v1.0.2 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
+	github.com/oschwald/geoip2-golang v1.13.0 // indirect
+	github.com/oschwald/maxminddb-golang v1.13.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/power-devops/perfstat v0.0.0-20260916203055-22a1a467d9f0 // indirect
 	github.com/redis/go-redis/v9 v9.23.0 // indirect
@@ -65,12 +72,15 @@ require (
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/shirou/gopsutil/v4 v4.26.11 // indirect
 	github.com/sirupsen/logrus v1.9.3 // indirect
+	github.com/spatie/browsershot-go v0.1.0 // indirect
 	github.com/spatie/crawler-go v0.1.0 // indirect
+	github.com/spatie/db-dumper-go v0.1.0 // indirect
 	github.com/spatie/image-go v0.1.0 // indirect
 	github.com/spatie/image-optimizer-go v0.1.0 // indirect
 	github.com/spatie/laravel-translatable-go v0.1.1 // indirect
 	github.com/spatie/robots-txt-go v0.1.0 // indirect
 	github.com/spatie/temporary-directory-go v0.1.0 // indirect
+	github.com/yeka/zip v0.0.0-20231116150916-03d6312748a9 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	github.com/yuin/goldmark v1.8.7 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect

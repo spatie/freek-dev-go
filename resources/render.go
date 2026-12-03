@@ -17,6 +17,7 @@ import (
 	"github.com/nikolalohinski/gonja/v2/exec"
 	"github.com/nikolalohinski/gonja/v2/loaders"
 	"github.com/spatie/freek-dev-go/services"
+	ogimage "github.com/spatie/laravel-og-image-go"
 	"go.laravel.com/config"
 	"go.laravel.com/web"
 )
@@ -195,6 +196,34 @@ func Render(r *web.Request, name string, data map[string]any) *web.Response {
 	body, err := t.ExecuteToString(context)
 	if err != nil {
 		return web.Fail(err)
+	}
+	if !strings.HasPrefix(name, "admin.") && name != "login" && name != "register" && !strings.HasPrefix(name, "password") && data["og_disabled"] != true {
+		imageView := "og-default"
+		if name == "post" {
+			imageView = "og-post"
+			context.Set("title", normalized["post"].(map[string]any)["title"])
+		}
+		if name == "newsletter-campaign" {
+			imageView = "og-newsletter"
+		}
+		image, err := compiled[imageView].ExecuteToString(context)
+		if err != nil {
+			return web.Fail(err)
+		}
+		wrapped, err := ogimage.HTML(image)
+		if err != nil {
+			return web.Fail(err)
+		}
+		body = strings.Replace(body, "</body>", string(wrapped)+"</body>", 1)
+		if !r.HasSession() {
+			body, err = ogimage.From(r).Prepare(r, body)
+			if err != nil {
+				return web.Fail(err)
+			}
+		}
+	}
+	if r.URL.Query().Has("ogimage") {
+		return web.HTML(body).WithHeader("Cache-Control", "private, no-store")
 	}
 	return web.HTML(body)
 }

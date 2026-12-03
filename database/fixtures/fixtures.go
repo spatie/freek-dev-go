@@ -13,6 +13,8 @@ func Create(ctx context.Context) error {
 		return fmt.Errorf("fixture creation requires BLOG_DISPOSABLE=true and BLOG_READONLY=false")
 	}
 	for _, sql := range []string{
+		`CREATE TABLE IF NOT EXISTS suspicious_login_attempts (id TEXT PRIMARY KEY, user_type TEXT NOT NULL, user_id TEXT, identifier TEXT, successful BOOLEAN NOT NULL, blocked BOOLEAN NOT NULL, observed_at BIGINT NOT NULL, data TEXT NOT NULL)`,
+		`CREATE TABLE IF NOT EXISTS rust_post_image_requests (post_id BIGINT PRIMARY KEY, generation BIGINT NOT NULL, completed_generation BIGINT NOT NULL, available_at BIGINT NOT NULL, owner TEXT)`,
 		`CREATE TABLE IF NOT EXISTS media (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT, model_type TEXT NOT NULL, model_id INTEGER NOT NULL, collection_name TEXT NOT NULL, name TEXT NOT NULL, file_name TEXT NOT NULL, mime_type TEXT, disk TEXT NOT NULL, conversions_disk TEXT, size INTEGER NOT NULL, manipulations JSON NOT NULL, custom_properties JSON NOT NULL, responsive_images JSON NOT NULL, generated_conversions JSON NOT NULL, order_column INTEGER, created_at DATETIME, updated_at DATETIME)`,
 		`CREATE TABLE IF NOT EXISTS personal_access_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, tokenable_type TEXT NOT NULL, tokenable_id INTEGER NOT NULL, name TEXT NOT NULL, token TEXT NOT NULL UNIQUE, abilities TEXT, last_used_at DATETIME, expires_at DATETIME, created_at DATETIME, updated_at DATETIME)`,
 		`CREATE TABLE IF NOT EXISTS monitored_feeds (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, url TEXT NOT NULL, url_hash TEXT NOT NULL UNIQUE, type TEXT NOT NULL, enabled BOOLEAN NOT NULL DEFAULT TRUE, baseline_before DATETIME, last_checked_at DATETIME, last_error TEXT, created_at DATETIME, updated_at DATETIME)`,

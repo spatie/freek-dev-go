@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 
+	ray "github.com/spatie/ray-go"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 )
@@ -32,6 +33,9 @@ type Services struct {
 	TrackedDomains   []string
 	AssetURL         string
 	HealthSecret     string
+	OGImages         bool
+	LoginMonitoring  bool
+	Ray              *ray.Client
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -57,7 +61,12 @@ func New(env *config.Env, app *laravel.App) Services {
 		TrackedDomains:   env.List("UTM_TRACKED_DOMAINS"),
 		AssetURL:         strings.TrimRight(env.String("OBJECT_STORAGE_URL", ""), "/"),
 		HealthSecret:     env.String("OH_DEAR_HEALTH_CHECK_SECRET", ""),
+		OGImages:         env.Bool("BLOG_OG_IMAGES", false),
+		LoginMonitoring:  env.Bool("BLOG_LOGIN_MONITORING", false),
 	}
+	rayConfig := ray.DefaultConfig()
+	rayConfig.Enabled = env.Bool("BLOG_RAY", false) && app.Config().App.Env != config.Production
+	s.Ray, _ = ray.New(rayConfig)
 	return s
 }
 
