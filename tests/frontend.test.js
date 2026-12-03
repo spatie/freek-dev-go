@@ -11,6 +11,12 @@ test('sent newsletters retain their original PNG logo URL', () => {
   assert.equal(logo.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
 });
 
+test('the public preview robots file disallows all paths', () => {
+  const rules = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  assert.match(rules, /^User-agent:\s*\*\s*$/mi);
+  assert.match(rules, /^Disallow:\s*\/\s*$/mi);
+});
+
 test('read-only search navigates to an encoded same-origin GET URL', () => {
   for (const [query, expected] of [
     ['Laravel', '/search?query=Laravel'],
