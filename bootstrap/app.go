@@ -30,7 +30,9 @@ func Options() laravel.Options {
 			cfg.Session.Cookie = "freek_go_preview_session"
 			cfg.Cache.Store = "memory"
 			cfg.Queue.Default = "sync"
-			cfg.Mail.Mailer = "log"
+			if !env.Bool("BLOG_PASSWORD_RESETS", false) {
+				cfg.Mail.Mailer = "log"
+			}
 			if env.Bool("BLOG_READONLY", true) {
 				if strings.HasPrefix(cfg.Database.URL, "mysql:") {
 					cfg.Database.Init = []string{"SET SESSION TRANSACTION READ ONLY"}

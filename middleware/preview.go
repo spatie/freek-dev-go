@@ -28,7 +28,7 @@ type NoStore struct{}
 type ExperimentalWrites struct{}
 
 func (ExperimentalWrites) Handle(r *web.Request, next web.Next) *web.Response {
-	if services.From(r).Experimental && r.Method != http.MethodGet && r.Method != http.MethodHead && r.URL.Path != "/login" {
+	if services.From(r).Experimental && r.Method != http.MethodGet && r.Method != http.MethodHead && r.URL.Path != "/login" && r.URL.Path != "/password/email" && r.URL.Path != "/password/reset" {
 		if err := auth.Authenticated(r); err != nil {
 			return web.Fail(err)
 		}

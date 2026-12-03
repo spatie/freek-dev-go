@@ -27,17 +27,19 @@ The fixture command creates an empty, disposable SQLite schema. It does not impo
 - Freek explicitly approved the Cloud experiment using the existing database with normal read/write access. It requires `BLOG_EXPERIMENTAL=true` and `BLOG_READONLY=false`. Only `freek@spatie.be` may log in or make web writes in this mode. Admin edits affect the live blog database.
 - No application migrations are registered. Never run generic migrations against the PHP migration ledger.
 - Sessions, response caching, and other application cache entries use memory. The preview uses its own session cookie name.
-- Subscription forms cannot contact the live Mailcoach list. Mail uses the log transport, and experimental post saves disable automated tweets. No workers, scheduled tasks, backups, edge purges or other background writes run.
+- Subscription forms cannot contact the live Mailcoach list. Password resets are disabled by default with `BLOG_PASSWORD_RESETS=false`. Enabling them outside disposable fixtures requires a real mail transport, so reset links cannot leak into the log mailer. Experimental post saves disable automated tweets. No workers, scheduled tasks, backups, edge purges or other background writes run.
 - Responses carry `X-Robots-Tag: noindex, nofollow`. The preview's robots file disallows all crawling.
 - No production credentials are included. Use a separate bucket-scoped read-only key when object storage is connected.
 
 ## Current coverage
 
-Public posts, original posts, draft-secret visibility, tags, topics, search, archives, uses, community links, music, speaking, static pages, newsletter archives, active testimonials, and page-specific advertisements have read paths. The three Atom feeds use Spatie Feed. Tags, Markdown, response caching, and health checks use their Spatie Go packages. Guest pages use five-minute shared caching and 60-second browser caching. Forms and search use `no-store`.
+Public posts, original posts, draft-secret visibility, tags, topics, search, archives, uses, community links, music, speaking, static pages, newsletter archives, active testimonials, and page-specific advertisements have read paths. The homepage reads the existing popular-post ranking without refreshing or changing it. The three Atom feeds use Spatie Feed. Tags, Markdown, response caching, sitemap generation, and health checks use their Spatie Go packages. Guest pages use five-minute shared caching and 60-second browser caching. Forms and search use `no-store`.
 
 Login, logout, remember-me sessions, login throttling and admin resource editing are implemented. Posts support Markdown, tags, draft previews and Brussels scheduling. Links support approval, rejection and conversion to scheduled draft posts without email. The admin also edits ads, tags, talks, videos, testimonials and users, with search and bulk deletion. Registration is available only in disposable local mode, not the Cloud experiment.
 
-Still missing are password resets, public submissions and signed moderation, MCP, media uploads, automatic tweet loading, admin analytics/newsletter generation, sitemap and full SEO/OG behavior, embeddings, GA4 popularity refresh, durable edge-purge retries, server ticks, backups, suspicious-login reporting, and production health integrations. Permission, Media Library, Sitemap, CSP, Schedule Monitor, and Ray still need integration.
+Password resets use the existing PHP token table, with hashed one-time tokens, expiration, throttling and remember-token rotation. The complete flow is tested with disposable fixtures and fake mail. It remains disabled in Cloud.
+
+Still missing are public submissions and signed moderation, MCP, media uploads, automatic tweet loading, admin analytics/newsletter generation, full SEO/OG behavior, embeddings, GA4 popularity refresh, durable edge-purge retries, server ticks, backups, suspicious-login reporting, and production health integrations. Permission, Media Library, CSP, Schedule Monitor, and Ray still need integration.
 
 Templates for unfinished features have been retained as porting inputs, not as evidence that those features work. Only a subset of the PHP and Rust tests has been ported. Pixel parity is not yet established. A small public-content fixture cannot reproduce production's topics, popular posts, campaigns, or random testimonials.
 

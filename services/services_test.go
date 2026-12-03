@@ -16,6 +16,7 @@ func TestPreviewWriteModesRequireExplicitOptIn(t *testing.T) {
 		{"read only default", map[string]string{}, true},
 		{"unapproved writes", map[string]string{"BLOG_READONLY": "false"}, false},
 		{"approved experiment", map[string]string{"BLOG_READONLY": "false", "BLOG_EXPERIMENTAL": "true"}, true},
+		{"reset links cannot be logged", map[string]string{"BLOG_PASSWORD_RESETS": "true", "MAIL_MAILER": "log"}, false},
 		{"disposable mysql rejected", map[string]string{"BLOG_DISPOSABLE": "true", "DATABASE_URL": "mysql://localhost/fixture"}, false},
 		{"production fixture rejected", map[string]string{"BLOG_DISPOSABLE": "true", "DATABASE_URL": "sqlite:fixture.sqlite", "APP_ENV": "production"}, false},
 		{"local fixture", map[string]string{"BLOG_READONLY": "false", "BLOG_DISPOSABLE": "true", "DATABASE_URL": "sqlite:fixture.sqlite", "APP_ENV": "local"}, true},

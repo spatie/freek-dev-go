@@ -11,8 +11,10 @@ import (
 	"github.com/spatie/freek-dev-go/handlers/feeds"
 	"github.com/spatie/freek-dev-go/handlers/newsletter"
 	"github.com/spatie/freek-dev-go/handlers/pages"
+	"github.com/spatie/freek-dev-go/handlers/passwords"
 	"github.com/spatie/freek-dev-go/handlers/posts"
 	"github.com/spatie/freek-dev-go/handlers/sessions"
+	"github.com/spatie/freek-dev-go/handlers/sitemaps"
 	blogmiddleware "github.com/spatie/freek-dev-go/middleware"
 	"github.com/spatie/freek-dev-go/resources"
 )
@@ -36,6 +38,7 @@ func Public(route *routing.Router, cfg *config.Config) {
 	public.Get("/music", pages.Music)
 	public.Get("/speaking", pages.Speaking)
 	public.Get("/community", pages.Community)
+	public.Get("/sitemap.xml", sitemaps.Show)
 	for path, view := range map[string]string{"/advertising": "advertising", "/legal": "legal", "/newsletter/confirm": "newsletter-confirm", "/newsletter/confirmed": "newsletter-confirmed", "/newsletter/already-subscribed": "newsletter-already-subscribed", "/newsletter/dislike": "newsletter-dislike", "/newsletter/like": "newsletter-like", "/newsletter/recommend/thanks": "newsletter-testimonial-thanks"} {
 		public.Get(path, page(view))
 	}
@@ -51,7 +54,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/login", sessions.Store)
 	route.Post("/logout", sessions.Destroy)
 	route.Post("/register", sessions.Register)
-	for path, view := range map[string]string{"/register": "register", "/password/reset": "password-email", "/newsletter/recommend": "newsletter-recommend"} {
+	route.Get("/password/reset", passwords.Create)
+	route.Post("/password/email", passwords.Store)
+	route.Get("/password/reset/{token}", passwords.Edit).Name("password.reset")
+	route.Post("/password/reset", passwords.Update)
+	for path, view := range map[string]string{"/register": "register", "/newsletter/recommend": "newsletter-recommend"} {
 		route.Get(path, page(view))
 	}
 	route.Get("/community/link/create", func(r *web.Request) *web.Response { return web.Redirect("/login") })

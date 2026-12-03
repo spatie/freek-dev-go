@@ -4,12 +4,57 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/spatie/freek-dev-go/tests"
 	"go.laravel.com/db"
 )
+
+func TestSitemapIncludesPublicArticlesWithBrusselsDates(t *testing.T) {
+	client := tests.New(t)
+	for _, values := range []db.Values{
+		{"id": 41, "title": "Public article", "slug": "public-article", "published": true, "publish_date": "2026-07-07 10:30:00"},
+		{"id": 42, "title": "Draft", "slug": "secret-draft", "published": false, "publish_date": "2026-07-07 10:30:00"},
+		{"id": 43, "title": "Archived", "slug": "archived", "published": true, "archived": true, "publish_date": "2026-07-07 10:30:00"},
+		{"id": 44, "title": "External link", "slug": "external", "published": true, "external_url": "https://example.test", "publish_date": "2026-07-07 10:30:00"},
+	} {
+		if err := db.Table("posts").Insert(client.Context(), values); err != nil {
+			t.Fatal(err)
+		}
+	}
+	client.Get("/sitemap.xml").AssertOK().AssertSee("https://preview.example.test/41-public-article").AssertSee("2026-07-07T10:30:00+02:00").AssertDontSee("secret-draft").AssertDontSee("43-archived").AssertDontSee("44-external").AssertDontSee("/admin")
+}
+
+func TestHomepageReadsSharedPopularRankingWithoutExposingDrafts(t *testing.T) {
+	client := tests.New(t).TravelTo(time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC))
+	ctx := client.Context()
+	for _, values := range []db.Values{
+		{"id": 1, "title": "Ranked second", "slug": "second", "published": true},
+		{"id": 2, "title": "Private draft", "slug": "draft", "published": false},
+		{"id": 3, "title": "Archived article", "slug": "archived", "published": true, "archived": true},
+		{"id": 4, "title": "Ranked first", "slug": "first", "published": true},
+	} {
+		if err := db.Table("posts").Insert(ctx, values); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.Table("rust_cache").Insert(ctx, db.Values{"key": "freekdev_cache_freekdev.popular-posts.v1", "value": "[2,3,4,1,999]", "expiration": "2026-12-04 12:00:00"}); err != nil {
+		t.Fatal(err)
+	}
+	response := client.Get("/").AssertOK().AssertSee("Popular articles").AssertDontSee("Private draft").AssertDontSee("Archived article")
+	_, sidebar, found := strings.Cut(response.Body, `aria-labelledby="popular-articles-heading"`)
+	if !found || strings.Index(sidebar, "Ranked first") > strings.Index(sidebar, "Ranked second") {
+		t.Fatal("popular articles lost their analytics ranking")
+	}
+	client.Get("/?page=2").AssertOK().AssertDontSee("Popular articles")
+	client.Travel(24 * time.Hour).Get("/").AssertOK().AssertDontSee("Popular articles")
+	value, err := db.Table("rust_cache").Select("value").First[string](ctx)
+	if err != nil || value != "[2,3,4,1,999]" {
+		t.Fatalf("reading the sidebar changed the shared cache: %q, %v", value, err)
+	}
+}
 
 func TestFeedDatesMatchPHPAtBrusselsDSTBoundaries(t *testing.T) {
 	client := tests.New(t)

@@ -13,6 +13,8 @@ func Create(ctx context.Context) error {
 		return fmt.Errorf("fixture creation requires BLOG_DISPOSABLE=true and BLOG_READONLY=false")
 	}
 	for _, sql := range []string{
+		`CREATE TABLE IF NOT EXISTS password_reset_tokens (email TEXT PRIMARY KEY, token TEXT NOT NULL, created_at DATETIME)`,
+		"CREATE TABLE IF NOT EXISTS rust_cache (`key` TEXT PRIMARY KEY, value TEXT NOT NULL, expiration DATETIME NOT NULL)",
 		`CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, slug TEXT NOT NULL, text TEXT, html TEXT, author TEXT NOT NULL DEFAULT 'Freek Van der Herten', publish_date DATETIME, published BOOLEAN NOT NULL DEFAULT FALSE, archived BOOLEAN NOT NULL DEFAULT FALSE, original_content BOOLEAN NOT NULL DEFAULT FALSE, external_url TEXT, submitted_by_user_id INTEGER, shared_tweet_url TEXT, shared_tweet_text TEXT, shared_tweet_author TEXT, series_slug TEXT, related_post_ids JSON, embedding JSON, preview_secret TEXT NOT NULL DEFAULT '', send_automated_tweet BOOLEAN NOT NULL DEFAULT FALSE, author_twitter_handle TEXT, created_at DATETIME, updated_at DATETIME)`,
 		`CREATE TABLE IF NOT EXISTS tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name JSON NOT NULL, slug JSON NOT NULL, type TEXT, order_column INTEGER, created_at DATETIME, updated_at DATETIME)`,
 		`CREATE TABLE IF NOT EXISTS taggables (tag_id INTEGER NOT NULL, taggable_id INTEGER NOT NULL, taggable_type TEXT NOT NULL, PRIMARY KEY(tag_id, taggable_id, taggable_type))`,

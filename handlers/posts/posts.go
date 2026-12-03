@@ -56,6 +56,11 @@ func Index(r *web.Request) *web.Response {
 			topics = topics[:10]
 		}
 		data["top_topics"] = topics
+		popular, err := services.PopularPosts(r, 8)
+		if err != nil {
+			return web.Fail(err)
+		}
+		data["popular_posts"] = popular
 	}
 	return resources.Render(r, "home", data)
 }

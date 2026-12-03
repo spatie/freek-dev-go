@@ -114,6 +114,8 @@ github.com/shirou/gopsutil/v4 v4.26.11 h1:o1ZqIGUDTc3L0t245IEnQI3Yso8EVFunN/Kb2D
 github.com/shirou/gopsutil/v4 v4.26.11/go.mod h1:hBBe7kP+fLoN6mB78ZXDHZ2sYFI25yHyrErDVCvNb2M=
 github.com/sirupsen/logrus v1.9.3 h1:dueUQJ1C2q9oE3F7wvmSGAaVtTmUizReu6fjN8uqzbQ=
 github.com/sirupsen/logrus v1.9.3/go.mod h1:naHLuLoDiP4jHNo9R0sCBMtWGeIprob74mVsIT4qYEQ=
+github.com/spatie/crawler-go v0.1.0 h1:AAGk14fp9og5bTwFFJrnTgfK1TKt6x0X2qSEBM966Fs=
+github.com/spatie/crawler-go v0.1.0/go.mod h1:sUwkorAeLRpmAOq5pVolV+RSmBEtaHVViD0gqcR45dM=
 github.com/spatie/laravel-feed-go v0.1.0 h1:xipAGpGQg+l6UVup9GkFHVoYaKSemI77SWrtiNP+sSg=
 github.com/spatie/laravel-feed-go v0.1.0/go.mod h1:mHhZGGXCPodW9Ckx5xIcBjuzdZcEBxeYWm9VUnCbxTA=
 github.com/spatie/laravel-health-go v0.1.1 h1:mQjIymyRdFszbz5TwsnCoVKfXjt2YhKqQNfULObqvy8=
@@ -122,10 +124,14 @@ github.com/spatie/laravel-markdown-go v0.1.2 h1:5rUTcTvQo2Jt+uv5jwuLaP/vOt4Lbme4
 github.com/spatie/laravel-markdown-go v0.1.2/go.mod h1:GUR48aDU5Ha3QmISp8dXJxHvx6o6vUx4Hqb3wIjR3+4=
 github.com/spatie/laravel-responsecache-go v0.1.0 h1:AdXagMEQbhmEyTEGdy/PDiP5VCW06e5d/4NUErkgwxM=
 github.com/spatie/laravel-responsecache-go v0.1.0/go.mod h1:cx8x5AhF28iW5wtlX80/eALlsbP7xmUh3AyHFBW9lpo=
+github.com/spatie/laravel-sitemap-go v0.1.0 h1:2MeO3jP0EfxENwi9eqPzHhouMu/5j/mnujgsLTRZ9h8=
+github.com/spatie/laravel-sitemap-go v0.1.0/go.mod h1:4PyZyfiBEvV3D9VEQ8Ywalrvn2Ic82OWrjELbn6d/Pg=
 github.com/spatie/laravel-tags-go v0.1.2 h1:xjVGTEY3zCP1io724GkOTaTILmJZ7mOXaY/ZYrsjvOY=
 github.com/spatie/laravel-tags-go v0.1.2/go.mod h1:uTGlEAi8mT5be3a9/sWplsPXNjlolh/NTzPIBTSSkNA=
 github.com/spatie/laravel-translatable-go v0.1.1 h1:/720HxJP6T3+Sg8FvhvzYo5FltaCFWd3pSoDIyHYadk=
 github.com/spatie/laravel-translatable-go v0.1.1/go.mod h1:1Y+F7gScugR1du7FHeNcSYgOwfXtMHYCbop76N3G854=
+github.com/spatie/robots-txt-go v0.1.0 h1:0hcJfKXzzmsUkz65R0PLb98KlnkttGKK1d5HSIEDfcA=
+github.com/spatie/robots-txt-go v0.1.0/go.mod h1:4aiHrVBlGjbjUBRH3zdNw67j3jnSdze6haO4zkBCJMg=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/testify v1.3.0/go.mod h1:M5WIy9Dh21IEIfnGCwXGc5bZfKNJtfHm1UVUgZn+9EI=
 github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=

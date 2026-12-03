@@ -14,6 +14,7 @@ type Services struct {
 	ReadOnly       bool
 	Fixture        bool
 	Experimental   bool
+	PasswordResets bool
 	TrackedDomains []string
 	AssetURL       string
 	HealthSecret   string
@@ -24,6 +25,7 @@ func New(env *config.Env, app *laravel.App) Services {
 		ReadOnly:       env.Bool("BLOG_READONLY", true),
 		Fixture:        env.Bool("BLOG_DISPOSABLE", false),
 		Experimental:   env.Bool("BLOG_EXPERIMENTAL", false),
+		PasswordResets: env.Bool("BLOG_PASSWORD_RESETS", false),
 		TrackedDomains: env.List("UTM_TRACKED_DOMAINS"),
 		AssetURL:       strings.TrimRight(env.String("OBJECT_STORAGE_URL", ""), "/"),
 		HealthSecret:   env.String("OH_DEAR_HEALTH_CHECK_SECRET", ""),
@@ -32,6 +34,9 @@ func New(env *config.Env, app *laravel.App) Services {
 }
 
 func Validate(env *config.Env) error {
+	if env.Bool("BLOG_PASSWORD_RESETS", false) && !env.Bool("BLOG_DISPOSABLE", false) && env.String("MAIL_MAILER", "log") == "log" {
+		return fmt.Errorf("password resets require a real mail transport outside disposable fixtures")
+	}
 	if env.Bool("BLOG_DISPOSABLE", false) {
 		u, err := url.Parse(env.String("DATABASE_URL", ""))
 		if err != nil || u.Scheme != "sqlite" || !strings.Contains(u.Path+u.Opaque, "fixture") || env.String("APP_ENV", "") == "production" {
