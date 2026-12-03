@@ -50,6 +50,8 @@ The separate Laravel Cloud app is `freek.dev (Go)`, with a `preview` environment
 
 Cloud detects `go.laravel.com` and builds the app with `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o app .` after building frontend assets. The start command is `./app`. Runtime configuration keeps `BLOG_READONLY=true` and `BLOG_DISPOSABLE=false`.
 
+The initial preview uses `DATABASE_URL=sqlite:database/fixtures/public-preview.sqlite`. This bundled, read-only snapshot contains published content imported from public freek.dev pages, not a production database export. Its user records have placeholder emails and unusable passwords. It contains no drafts or production credentials. This makes the Cloud preview independent of the pending SELECT-only database connection. Content coverage is limited, including an empty newsletter archive.
+
 Production reads require a verified SELECT-only `DATABASE_URL`, installed securely in the Go environment. Do not attach the production database through the Cloud canvas, which can enable a generic migration command. The PHP migration ledger must remain unchanged. The `object-storage` disk has a separate bucket-scoped read-only key named `freek-dev-go-assets`, not the Rust app's key.
 
 ## Checks
