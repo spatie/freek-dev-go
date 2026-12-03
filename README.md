@@ -34,9 +34,23 @@ The fixture command creates an empty, disposable SQLite schema. It does not impo
 
 Public posts, original posts, draft-secret visibility, tags, topics, search, archives, uses, community links, music, speaking, static pages, newsletter archives, active testimonials, and page-specific advertisements have read paths. The three Atom feeds use Spatie Feed. Tags, Markdown, response caching, and health checks use their Spatie Go packages. Guest pages use five-minute shared caching and 60-second browser caching. Forms and search use `no-store`.
 
-Still missing are the admin, authentication, registration and password resets, submissions and signed moderation, MCP, media uploads and object-storage delivery, sitemap and full SEO/OG behavior, embeddings, GA4 popularity refresh, durable edge-purge retries, server ticks, backups, suspicious-login reporting, and production health integrations. Permission, Media Library, Sitemap, CSP, Schedule Monitor, and Ray still need integration. Flare has no released Go package in the current rollout and needs a decision before implementation.
+Still missing are the admin, authentication, registration and password resets, submissions and signed moderation, MCP, media uploads and object-storage delivery, sitemap and full SEO/OG behavior, embeddings, GA4 popularity refresh, durable edge-purge retries, server ticks, backups, suspicious-login reporting, and production health integrations. Permission, Media Library, Sitemap, CSP, Schedule Monitor, and Ray still need integration.
 
 Templates for unfinished features have been retained as porting inputs, not as evidence that those features work. Only a subset of the PHP and Rust tests has been ported. Pixel parity is not yet established. A small public-content fixture cannot reproduce production's topics, popular posts, campaigns, or random testimonials.
+
+## Error reporting
+
+Laravel Go logs reported errors through its configured logger. The framework's `laravel.Options.Errors.Report` callback in `bootstrap/app.go` is the integration point for the future Flare Go client. Both failed requests and `laravel.Report(ctx, err)` use that hook. Logging happens independently of the callback, so adding Flare will not replace local or Cloud logs.
+
+The Flare team is building its Go client. This app does not implement a separate client or send errors to an improvised endpoint.
+
+## Cloud preview
+
+The separate Laravel Cloud app is `freek.dev (Go)`, with a `preview` environment on this repository's `main` branch. It has no custom domain. Push-to-deploy, deploy hooks and the scheduler are disabled. Deploy and post-deploy commands are empty, and startup and readiness probes use `/up`.
+
+Cloud detects `go.laravel.com` and builds the app with `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o app .` after building frontend assets. The start command is `./app`. Runtime configuration keeps `BLOG_READONLY=true` and `BLOG_DISPOSABLE=false`.
+
+Production reads require a verified SELECT-only `DATABASE_URL`, installed securely in the Go environment. Do not attach the production database through the Cloud canvas, which can enable a generic migration command. The PHP migration ledger must remain unchanged. The `object-storage` disk has a separate bucket-scoped read-only key named `freek-dev-go-assets`, not the Rust app's key.
 
 ## Checks
 
@@ -44,8 +58,8 @@ Templates for unfinished features have been retained as porting inputs, not as e
 go test ./...
 go test -race ./...
 go vet ./...
-npm test
 npm run build
+npm test
 ```
 
 HTTP tests create their own PHP-shaped SQLite fixtures in temporary directories. They do not connect to production or run generic migrations. Date fixtures copied from the Rust port check PHP's Brussels DST gap and fold behavior through the Atom feed.
