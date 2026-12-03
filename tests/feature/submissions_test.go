@@ -206,7 +206,7 @@ func TestTestimonialAvatarUsesPHPCompatibleMediaAndRemovesOnlyOwnedFiles(t *test
 }
 
 func TestLegacyPHPAvatarRowsRenderWithoutMigrationsOrStorageWrites(t *testing.T) {
-	client := tests.New(t, laraveltest.Env(map[string]string{"MEDIA_LIBRARY_PATH_GENERATOR_SALT": "disposable-media-salt", "OBJECT_STORAGE_URL": "https://assets.example.test"}))
+	client := tests.New(t, laraveltest.Env(map[string]string{"MEDIA_LIBRARY_PATH_GENERATOR_SALT": "disposable-media-salt", "OBJECT_STORAGE_URL": ""}))
 	ctx := client.Context()
 	if err := db.Table("newsletter_testimonials").Insert(ctx, db.Values{"id": 9, "text": "Legacy recommendation", "author_name": "Legacy reader", "is_active": true}); err != nil {
 		t.Fatal(err)
@@ -214,7 +214,7 @@ func TestLegacyPHPAvatarRowsRenderWithoutMigrationsOrStorageWrites(t *testing.T)
 	if err := db.Table("media").Insert(ctx, db.Values{"id": 123, "model_type": `App\Models\NewsletterTestimonial`, "model_id": 9, "collection_name": "avatar", "name": "Portrait", "file_name": "portrait.png", "mime_type": "image/png", "disk": "avatars", "size": 100, "manipulations": "[]", "custom_properties": "[]", "responsive_images": "[]", "generated_conversions": `{"avatar":true}`, "order_column": 1}); err != nil {
 		t.Fatal(err)
 	}
-	client.Get("/newsletter").AssertOK().AssertSeeHTML(`src="https://assets.example.test/avatars/b79f0121dc19f3e82ca26eb2c367cde9/conversions/portrait-avatar.jpg"`)
+	client.Get("/newsletter").AssertOK().AssertSeeHTML(`/preview-uploads/avatars/b79f0121dc19f3e82ca26eb2c367cde9/conversions/portrait-avatar.jpg"`)
 	media, err := medialibrary.From(ctx).First(ctx, services.TestimonialOwner(9), "avatar")
 	if err != nil {
 		t.Fatal(err)

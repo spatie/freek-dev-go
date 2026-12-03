@@ -296,8 +296,9 @@ func AvatarURL(ctx context.Context, m medialibrary.Media, conversion string) (st
 			return "", medialibrary.ErrConversion
 		}
 	}
-	if disk == "avatars" && From(ctx).AssetURL != "" {
-		return From(ctx).AssetURL + "/avatars/" + strings.TrimLeft(key, "/"), nil
+	if disk == "avatars" {
+		disk = "object-storage"
+		key = "avatars/" + strings.TrimLeft(key, "/")
 	}
 	return storage.Use(disk).URL(ctx, path.Clean(key))
 }
