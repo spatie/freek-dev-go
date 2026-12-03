@@ -29,6 +29,7 @@ func Options() laravel.Options {
 	return laravel.Options{
 		Routes:  laravel.Routes{Bare: routes.Public, Web: routes.Web, Health: "/up"},
 		Drivers: []db.Driver{mysql.Driver, sqlite.Driver},
+		Ticks:   services.BackgroundTicks(),
 		Configure: func(cfg *config.Config, env *config.Env) {
 			cfg.Session.Driver = "memory"
 			cfg.Session.Cookie = "freek_go_preview_session"
@@ -86,8 +87,13 @@ func Options() laravel.Options {
 			}),
 			health.New(func(c *health.Config) {
 				c.NotificationsEnabled = false
-				c.Stores = nil
-				c.Checks = []health.Registration{health.Register("Database", health.DatabaseCheck{}), health.Register("DebugMode", health.DebugModeCheck{Expected: false})}
+				c.Stores = []health.ResultStore{&health.MemoryStore{}}
+				c.FreshResults = true
+				c.JSONFailureStatus = 503
+				if c.OhDearSecret != "" {
+					c.OhDearPath = "/health"
+				}
+				c.Checks = []health.Registration{health.Register("Database", health.DatabaseCheck{}), health.Register("DebugMode", health.DebugModeCheck{Expected: false}), health.Register("Environment", health.EnvironmentCheck{Expected: "production"})}
 			}),
 		},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
@@ -96,6 +102,6 @@ func Options() laravel.Options {
 			m.Web.Append(blogmiddleware.NoStore{})
 			m.Web.Append(blogmiddleware.ExperimentalWrites{})
 		},
-		Commands: []laravel.Command{&commands.Fixtures{}},
+		Commands: []laravel.Command{&commands.Fixtures{}, &commands.GenerateEmbeddings{}, &commands.ComputeRelatedPosts{}},
 	}
 }

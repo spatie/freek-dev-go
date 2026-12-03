@@ -13,7 +13,6 @@ import (
 	"github.com/spatie/freek-dev-go/models"
 	"github.com/spatie/freek-dev-go/resources"
 	"github.com/spatie/freek-dev-go/services"
-	responsecache "github.com/spatie/laravel-responsecache-go"
 	tags "github.com/spatie/laravel-tags-go"
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
@@ -458,7 +457,7 @@ func Save(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := responsecache.From(r).Clear(r); err != nil {
+	if err := services.Invalidate(r); err != nil {
 		return web.Fail(err)
 	}
 	r.Session().Flash("status", "Saved.")
@@ -484,7 +483,7 @@ func Delete(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := responsecache.From(r).Clear(r); err != nil {
+	if err := services.Invalidate(r); err != nil {
 		return web.Fail(err)
 	}
 	return web.Redirect("/admin/" + resource.Slug)

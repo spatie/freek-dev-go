@@ -9,7 +9,6 @@ import (
 
 	"github.com/spatie/freek-dev-go/models"
 	"github.com/spatie/freek-dev-go/services"
-	responsecache "github.com/spatie/laravel-responsecache-go"
 	tags "github.com/spatie/laravel-tags-go"
 	"go.laravel.com/config"
 	"go.laravel.com/date"
@@ -219,7 +218,7 @@ func savePost(ctx context.Context, input arguments, id int64) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := responsecache.From(ctx).Clear(ctx); err != nil {
+	if err := services.Invalidate(ctx); err != nil {
 		return nil, err
 	}
 	post, err := findPost(ctx, id)
@@ -249,7 +248,7 @@ func deletePost(ctx context.Context, input arguments) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := responsecache.From(ctx).Clear(ctx); err != nil {
+	if err := services.Invalidate(ctx); err != nil {
 		return nil, err
 	}
 	return map[string]any{"deleted_post_id": post.ID}, nil

@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/spatie/freek-dev-go/models"
-	responsecache "github.com/spatie/laravel-responsecache-go"
 	"go.laravel.com/config"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -130,5 +129,5 @@ func ModerateLink(ctx context.Context, id int64, action string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return changed, responsecache.From(ctx).Clear(ctx)
+	return changed, Invalidate(ctx)
 }

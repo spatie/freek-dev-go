@@ -21,6 +21,13 @@ type Services struct {
 	Notifications    bool
 	Analytics        bool
 	NewsletterDrafts bool
+	PopularRefresh   bool
+	EdgePurges       bool
+	EdgeEnvironment  string
+	EdgeToken        string
+	Embeddings       bool
+	RelatedPosts     bool
+	OpenAIKey        string
 	MailcoachList    string
 	TrackedDomains   []string
 	AssetURL         string
@@ -39,6 +46,13 @@ func New(env *config.Env, app *laravel.App) Services {
 		Notifications:    env.Bool("BLOG_NOTIFICATIONS", false),
 		Analytics:        env.Bool("BLOG_ANALYTICS", false),
 		NewsletterDrafts: env.Bool("BLOG_NEWSLETTER_DRAFTS", false),
+		PopularRefresh:   env.Bool("BLOG_POPULAR_REFRESH", false),
+		EdgePurges:       env.Bool("BLOG_EDGE_PURGES", false),
+		EdgeEnvironment:  env.String("GO_CLOUD_ENVIRONMENT_ID", ""),
+		EdgeToken:        env.String("GO_CLOUD_API_TOKEN", ""),
+		Embeddings:       env.Bool("BLOG_EMBEDDINGS", false),
+		RelatedPosts:     env.Bool("BLOG_RELATED_POSTS", false),
+		OpenAIKey:        env.String("OPENAI_API_KEY", ""),
 		MailcoachList:    env.String("MAILCOACH_EMAIL_LIST_UUID", ""),
 		TrackedDomains:   env.List("UTM_TRACKED_DOMAINS"),
 		AssetURL:         strings.TrimRight(env.String("OBJECT_STORAGE_URL", ""), "/"),
@@ -48,6 +62,9 @@ func New(env *config.Env, app *laravel.App) Services {
 }
 
 func Validate(env *config.Env) error {
+	if env.Bool("BLOG_EDGE_PURGES", false) && (env.String("GO_CLOUD_ENVIRONMENT_ID", "") != "env-a35f041b-3e1c-466f-929a-ed206b26d076" || env.String("GO_CLOUD_API_TOKEN", "") == "") {
+		return fmt.Errorf("edge purges require a dedicated token and the inactive Go preview environment")
+	}
 	if env.Bool("BLOG_NOTIFICATIONS", false) && !env.Bool("BLOG_DISPOSABLE", false) && env.String("MAIL_MAILER", "log") == "log" {
 		return fmt.Errorf("submission notifications require a real mail transport outside disposable fixtures")
 	}

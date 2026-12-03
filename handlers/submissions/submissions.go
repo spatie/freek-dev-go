@@ -19,7 +19,6 @@ import (
 	"github.com/spatie/freek-dev-go/resources"
 	"github.com/spatie/freek-dev-go/services"
 	medialibrary "github.com/spatie/laravel-medialibrary-go"
-	responsecache "github.com/spatie/laravel-responsecache-go"
 	"go.laravel.com/auth"
 	"go.laravel.com/cache"
 	"go.laravel.com/date"
@@ -228,7 +227,7 @@ func Moderate(r *web.Request) *web.Response {
 				return web.Fail(err)
 			}
 		}
-		if err := responsecache.From(r).Clear(r); err != nil {
+		if err := services.Invalidate(r); err != nil {
 			return web.Fail(err)
 		}
 	}

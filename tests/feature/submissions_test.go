@@ -198,6 +198,10 @@ func TestTestimonialAvatarUsesPHPCompatibleMediaAndRemovesOnlyOwnedFiles(t *test
 	}
 	client.Disk("object-storage").AssertExists(avatar.OriginalPath).AssertExists(avatar.GeneratedConversions["avatar"])
 	services.From(ctx).Uploads = true
+	services.From(ctx).Fixture = false
+	admin.Post("/admin/newsletter-testimonials/"+strconv.FormatInt(remaining.ID, 10)+"/delete", nil).AssertForbidden()
+	client.Disk("object-storage").AssertExists(avatar.OriginalPath).AssertExists(avatar.GeneratedConversions["avatar"])
+	services.From(ctx).Fixture = true
 	admin.Post("/admin/newsletter-testimonials/bulk-delete", url.Values{"ids[]": {strconv.FormatInt(remaining.ID, 10)}}).AssertRedirect("/admin/newsletter-testimonials")
 	client.Disk("object-storage").AssertMissing(avatar.OriginalPath).AssertMissing(avatar.GeneratedConversions["avatar"]).AssertExists("avatars/unrelated.jpg")
 	if count, err := db.Table("media").Count(ctx); err != nil || count != 0 {

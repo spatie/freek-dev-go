@@ -14,6 +14,8 @@ func TestPreviewWriteModesRequireExplicitOptIn(t *testing.T) {
 		allowed bool
 	}{
 		{"read only default", map[string]string{}, true},
+		{"purge cannot use live environment", map[string]string{"BLOG_EDGE_PURGES": "true", "GO_CLOUD_ENVIRONMENT_ID": "env-live", "GO_CLOUD_API_TOKEN": "fake-token"}, false},
+		{"purge needs a dedicated credential", map[string]string{"BLOG_EDGE_PURGES": "true", "GO_CLOUD_ENVIRONMENT_ID": "env-a35f041b-3e1c-466f-929a-ed206b26d076"}, false},
 		{"unapproved writes", map[string]string{"BLOG_READONLY": "false"}, false},
 		{"approved experiment", map[string]string{"BLOG_READONLY": "false", "BLOG_EXPERIMENTAL": "true"}, true},
 		{"reset links cannot be logged", map[string]string{"BLOG_PASSWORD_RESETS": "true", "MAIL_MAILER": "log"}, false},

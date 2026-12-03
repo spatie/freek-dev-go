@@ -5,6 +5,7 @@ import (
 
 	"github.com/spatie/freek-dev-go/services"
 	"go.laravel.com/storage"
+	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -27,7 +28,15 @@ func Upload(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	disk := storage.From(r).Disk("object-storage")
-	path, err := input.File.Store(r, disk, "uploads")
+	name := str.Random(40) + "." + input.File.Extension()
+	exists, err := disk.Exists(r, "admin-uploads/"+name)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if exists {
+		return web.Text("Upload name is already in use. Try again.").WithStatus(409)
+	}
+	path, err := input.File.StoreAs(r, disk, "admin-uploads", name)
 	if err != nil {
 		return web.Fail(err)
 	}

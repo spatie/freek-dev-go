@@ -35,7 +35,7 @@ func TestAdminUploadsValidateContentsStoreAndRemainGated(t *testing.T) {
 		URL string `json:"url"`
 	}]().URL
 	parsed, err := url.Parse(link)
-	if err != nil || parsed.Host != "example.com" || !strings.HasPrefix(parsed.Path, "/preview-uploads/uploads/") || strings.Contains(parsed.Path, "untrusted") {
+	if err != nil || parsed.Host != "example.com" || !strings.HasPrefix(parsed.Path, "/preview-uploads/admin-uploads/") || strings.Contains(parsed.Path, "untrusted") {
 		t.Fatalf("unsafe upload URL: %s, %v", link, err)
 	}
 	path := strings.TrimPrefix(parsed.Path, "/preview-uploads/")

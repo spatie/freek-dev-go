@@ -11,7 +11,6 @@ import (
 	"github.com/spatie/freek-dev-go/models"
 	"github.com/spatie/freek-dev-go/resources"
 	"github.com/spatie/freek-dev-go/services"
-	responsecache "github.com/spatie/laravel-responsecache-go"
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -62,7 +61,7 @@ func Action(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := responsecache.From(r).Clear(r); err != nil {
+	if err := services.Invalidate(r); err != nil {
 		return web.Fail(err)
 	}
 	return web.Redirect(fmt.Sprintf("/admin/%s/%d/edit", resource.Slug, id)).With("status", "Action completed. No email was sent.")
@@ -91,7 +90,7 @@ func BulkDelete(r *web.Request) *web.Response {
 	if err := destroy(r, resource, selection.IDs); err != nil {
 		return web.Fail(err)
 	}
-	if err := responsecache.From(r).Clear(r); err != nil {
+	if err := services.Invalidate(r); err != nil {
 		return web.Fail(err)
 	}
 	return web.Redirect("/admin/"+resource.Slug).With("status", "Selected records deleted.")

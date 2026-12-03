@@ -307,6 +307,9 @@ func avatarWrites(ctx context.Context) error {
 	if From(ctx).ReadOnly || !From(ctx).Uploads {
 		return web.Errorf(403, "Avatar file changes are disabled in this preview.")
 	}
+	if !From(ctx).Fixture {
+		return web.Errorf(403, "Avatar changes remain disabled outside disposable fixtures to protect existing objects.")
+	}
 	return nil
 }
 
