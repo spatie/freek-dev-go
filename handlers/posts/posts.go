@@ -148,8 +148,8 @@ func Search(r *web.Request) *web.Response {
 	query := strings.TrimSpace(r.URL.Query().Get("query"))
 	var articles []map[string]any
 	if query != "" {
-		like := "%" + strings.NewReplacer("\\", "\\\\", "%", "\\%", "_", "\\_").Replace(query) + "%"
-		posts, err := models.Published().WhereRaw("(title LIKE ? ESCAPE '\\' OR text LIKE ? ESCAPE '\\')", like, like).Limit(50).Get(r)
+		like := "%" + strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(query) + "%"
+		posts, err := models.Published().WhereRaw("(title LIKE ? ESCAPE '!' OR text LIKE ? ESCAPE '!')", like, like).Limit(50).Get(r)
 		if err != nil {
 			return web.Fail(err)
 		}

@@ -65,8 +65,11 @@ func TestReadOnlyPreviewRejectsWritesAndUsesGuestCache(t *testing.T) {
 func TestSearchTagsAndTemplateEscaping(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
-	id, err := db.Table("posts").InsertGetID(ctx, db.Values{"title": "Laravel <script>alert(1)</script>", "slug": "laravel", "text": "A 100% useful guide " + strings.Repeat("word ", 197) + "&amp;", "html": "<p>Safe editorial HTML</p>", "published": true, "original_content": true, "publish_date": time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)})
+	id, err := db.Table("posts").InsertGetID(ctx, db.Values{"title": "Laravel <script>alert(1)</script>", "slug": "laravel", "text": "A 100% useful guide under_score \\folder !marked " + strings.Repeat("word ", 197) + "&amp;", "html": "<p>Safe editorial HTML</p>", "published": true, "original_content": true, "publish_date": time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)})
 	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Table("posts").Insert(ctx, db.Values{"title": "Wildcard decoy", "slug": "decoy", "text": "A 1000 useful guide underXscore folder marked", "published": true}); err != nil {
 		t.Fatal(err)
 	}
 	tag, err := db.Table("tags").InsertGetID(ctx, db.Values{"name": `{"en":"laravel"}`, "slug": `{"en":"laravel"}`})
@@ -77,7 +80,9 @@ func TestSearchTagsAndTemplateEscaping(t *testing.T) {
 		t.Fatal(err)
 	}
 	client.Get("/tags/laravel").AssertOK().AssertSeeHTML("Laravel &lt;script&gt;").AssertDontSeeHTML("<script>alert(1)").AssertSee("2 minute read")
-	client.Get("/search?query=100%25").AssertOK().AssertSee("Laravel &lt;script&gt;").AssertDontSeeHTML(`src="/images/avatar.webp"`).AssertHeader("Cache-Control", "private, no-store")
+	for _, query := range []string{"100%25", "under_score", "%5Cfolder", "%21marked"} {
+		client.Get("/search?query="+query).AssertOK().AssertSee("Laravel &lt;script&gt;").AssertDontSee("Wildcard decoy").AssertDontSeeHTML(`src="/images/avatar.webp"`).AssertHeader("Cache-Control", "private, no-store")
+	}
 	client.Get("/search?query=missing").AssertOK().AssertSee("No posts match")
 	client.Get("/tags/unknown").AssertNotFound()
 	client.Get("/feed/php").AssertOK().AssertDontSee("Laravel &lt;script&gt;")
