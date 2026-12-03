@@ -11,32 +11,38 @@ import (
 )
 
 type Services struct {
-	ReadOnly       bool
-	Fixture        bool
-	Experimental   bool
-	PasswordResets bool
-	Uploads        bool
-	Submissions    bool
-	Moderation     bool
-	Notifications  bool
-	TrackedDomains []string
-	AssetURL       string
-	HealthSecret   string
+	ReadOnly         bool
+	Fixture          bool
+	Experimental     bool
+	PasswordResets   bool
+	Uploads          bool
+	Submissions      bool
+	Moderation       bool
+	Notifications    bool
+	Analytics        bool
+	NewsletterDrafts bool
+	MailcoachList    string
+	TrackedDomains   []string
+	AssetURL         string
+	HealthSecret     string
 }
 
 func New(env *config.Env, app *laravel.App) Services {
 	s := Services{
-		ReadOnly:       env.Bool("BLOG_READONLY", true),
-		Fixture:        env.Bool("BLOG_DISPOSABLE", false),
-		Experimental:   env.Bool("BLOG_EXPERIMENTAL", false),
-		PasswordResets: env.Bool("BLOG_PASSWORD_RESETS", false),
-		Uploads:        env.Bool("BLOG_UPLOADS", false),
-		Submissions:    env.Bool("BLOG_SUBMISSIONS", false),
-		Moderation:     env.Bool("BLOG_MODERATION", false),
-		Notifications:  env.Bool("BLOG_NOTIFICATIONS", false),
-		TrackedDomains: env.List("UTM_TRACKED_DOMAINS"),
-		AssetURL:       strings.TrimRight(env.String("OBJECT_STORAGE_URL", ""), "/"),
-		HealthSecret:   env.String("OH_DEAR_HEALTH_CHECK_SECRET", ""),
+		ReadOnly:         env.Bool("BLOG_READONLY", true),
+		Fixture:          env.Bool("BLOG_DISPOSABLE", false),
+		Experimental:     env.Bool("BLOG_EXPERIMENTAL", false),
+		PasswordResets:   env.Bool("BLOG_PASSWORD_RESETS", false),
+		Uploads:          env.Bool("BLOG_UPLOADS", false),
+		Submissions:      env.Bool("BLOG_SUBMISSIONS", false),
+		Moderation:       env.Bool("BLOG_MODERATION", false),
+		Notifications:    env.Bool("BLOG_NOTIFICATIONS", false),
+		Analytics:        env.Bool("BLOG_ANALYTICS", false),
+		NewsletterDrafts: env.Bool("BLOG_NEWSLETTER_DRAFTS", false),
+		MailcoachList:    env.String("MAILCOACH_EMAIL_LIST_UUID", ""),
+		TrackedDomains:   env.List("UTM_TRACKED_DOMAINS"),
+		AssetURL:         strings.TrimRight(env.String("OBJECT_STORAGE_URL", ""), "/"),
+		HealthSecret:     env.String("OH_DEAR_HEALTH_CHECK_SECRET", ""),
 	}
 	return s
 }

@@ -8,6 +8,7 @@ import (
 
 	health "github.com/spatie/laravel-health-go"
 	mailcoachmailer "github.com/spatie/laravel-mailcoach-mailer-go"
+	mailcoachlaravel "github.com/spatie/laravel-mailcoach-sdk-go/laravel"
 	responsecache "github.com/spatie/laravel-responsecache-go"
 	tags "github.com/spatie/laravel-tags-go"
 	laravel "go.laravel.com"
@@ -50,6 +51,11 @@ func Options() laravel.Options {
 		},
 		Services: laravel.BuildServices(services.New),
 		Register: func(app *laravel.Registrar) error {
+			if app.Env().Bool("BLOG_NEWSLETTER_DRAFTS", false) {
+				if err := mailcoachlaravel.New().Register(app); err != nil {
+					return err
+				}
+			}
 			if app.Config().Mail.Mailer == "mailcoach" {
 				if err := mailcoachmailer.New(func(c *mailcoachmailer.Config) {
 					c.Token = app.Env().String("MAILCOACH_TOKEN", c.Token)
@@ -70,6 +76,7 @@ func Options() laravel.Options {
 		},
 		Packages: []laravel.Package{
 			services.AvatarLibrary{},
+			services.AnalyticsPackage{},
 			tags.New(func(c *tags.Config) { c.Migrate = false }),
 			responsecache.New(func(c *responsecache.Config) {
 				c.Store = "memory"

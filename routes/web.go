@@ -75,8 +75,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	}
 	protected := route.Middleware(auth.Authenticate{}, admin.Authorize{})
 	for _, path := range []string{"/admin", "/admin/dashboard"} {
-		protected.Get(path, func(r *web.Request) *web.Response { return web.Redirect("/admin/posts") })
+		protected.Get(path, admin.Analytics)
 	}
+	protected.Get("/admin/analytics", admin.Analytics)
+	protected.Get("/admin/generate-newsletter", admin.Newsletter)
+	protected.Post("/admin/generate-newsletter", admin.GenerateNewsletter)
 	protected.Post("/admin/markdown-preview", admin.Markdown)
 	protected.Post("/admin/attachments", admin.Upload)
 	protected.Post("/admin/load-tweet", admin.LoadTweet)

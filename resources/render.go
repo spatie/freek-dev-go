@@ -70,6 +70,14 @@ func ValidateTemplates() error {
 	return err
 }
 
+func NewsletterMarkdown(data map[string]any) (string, error) {
+	compiled, err := templates()
+	if err != nil {
+		return "", err
+	}
+	return compiled["newsletter-template"].ExecuteToString(exec.NewContext(data))
+}
+
 func Render(r *web.Request, name string, data map[string]any) *web.Response {
 	compiled, err := templates()
 	if err != nil {

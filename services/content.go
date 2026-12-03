@@ -48,8 +48,12 @@ func Excerpt(ctx context.Context, p models.Post) (string, error) {
 	if before, _, found := strings.Cut(Value(p.Text), "<!--more-->"); found {
 		return Editorial(ctx, before)
 	}
+	return AutomaticExcerpt(p), nil
+}
+
+func AutomaticExcerpt(p models.Post) string {
 	if !p.OriginalContent {
-		return Value(p.HTML), nil
+		return Value(p.HTML)
 	}
 	before, _, _ := strings.Cut(Value(p.HTML), "<blockquote>")
 	text := strings.Join(strings.Fields(PlainHTML(before)), " ")
@@ -67,7 +71,7 @@ func Excerpt(ctx context.Context, p models.Post) (string, error) {
 	if len(selected) < len(text) {
 		selected += "…"
 	}
-	return "<p>" + html.EscapeString(selected) + "</p>", nil
+	return "<p>" + html.EscapeString(selected) + "</p>"
 }
 
 func TaggedURL(value, source, medium, campaign string, domains []string) string {
