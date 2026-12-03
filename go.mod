@@ -9,7 +9,7 @@ require (
 	github.com/spatie/laravel-health-go v0.1.0
 	github.com/spatie/laravel-markdown-go v0.1.0
 	github.com/spatie/laravel-responsecache-go v0.1.0
-	github.com/spatie/laravel-tags-go v0.1.0
+	github.com/spatie/laravel-tags-go v0.1.2
 	go.laravel.com v0.1.1
 )
 
@@ -47,7 +47,7 @@ require (
 	github.com/rs/cors v1.11.1 // indirect
 	github.com/shirou/gopsutil/v4 v4.26.11 // indirect
 	github.com/sirupsen/logrus v1.9.3 // indirect
-	github.com/spatie/laravel-translatable-go v0.1.0 // indirect
+	github.com/spatie/laravel-translatable-go v0.1.1 // indirect
 	github.com/yuin/goldmark v1.8.7 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
