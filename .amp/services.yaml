@@ -1,0 +1,6 @@
+services:
+  freek-go:
+    command: 'BLOG_READONLY=true ./storage/freek-dev-go serve --host 0.0.0.0 --port "$PORT"'
+    port: 8080
+    readiness:
+      path: /up

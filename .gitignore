@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+.amp/in/
+.amp/portals/
+node_modules/
+/public/build/
+/storage/
+/freek-dev

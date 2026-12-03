@@ -1,0 +1,66 @@
+package bootstrap
+
+import (
+	"strings"
+	"time"
+
+	health "github.com/spatie/laravel-health-go"
+	responsecache "github.com/spatie/laravel-responsecache-go"
+	tags "github.com/spatie/laravel-tags-go"
+	laravel "go.laravel.com"
+	"go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/db"
+	"go.laravel.com/db/mysql"
+	"go.laravel.com/db/sqlite"
+
+	"github.com/spatie/freek-dev-go/commands"
+	blogmiddleware "github.com/spatie/freek-dev-go/middleware"
+	"github.com/spatie/freek-dev-go/models"
+	"github.com/spatie/freek-dev-go/routes"
+	"github.com/spatie/freek-dev-go/services"
+)
+
+func Options() laravel.Options {
+	return laravel.Options{
+		Routes:  laravel.Routes{Bare: routes.Public, Web: routes.Web, Health: "/up"},
+		Drivers: []db.Driver{mysql.Driver, sqlite.Driver},
+		Configure: func(cfg *config.Config, env *config.Env) {
+			cfg.Session.Driver = "memory"
+			cfg.Session.Cookie = "freek_go_preview_session"
+			cfg.Cache.Store = "memory"
+			cfg.Queue.Default = "sync"
+			cfg.Mail.Mailer = "log"
+			if env.Bool("BLOG_READONLY", true) {
+				if strings.HasPrefix(cfg.Database.URL, "mysql:") {
+					cfg.Database.Init = []string{"SET SESSION TRANSACTION READ ONLY"}
+				}
+				if strings.HasPrefix(cfg.Database.URL, "sqlite:") {
+					cfg.Database.Init = []string{"PRAGMA query_only = ON"}
+				}
+			}
+		},
+		Services: laravel.BuildServices(services.New),
+		Register: func(app *laravel.Registrar) error { return services.Validate(app.Env()) },
+		Packages: []laravel.Package{
+			tags.New(func(c *tags.Config) { c.Migrate = false }),
+			responsecache.New(func(c *responsecache.Config) {
+				c.Store = "memory"
+				c.Lifetime = 5 * time.Minute
+				c.Profile = blogmiddleware.GuestProfile{}
+				c.Replacers = nil
+			}),
+			health.New(func(c *health.Config) {
+				c.NotificationsEnabled = false
+				c.Stores = nil
+				c.Checks = []health.Registration{health.Register("Database", health.DatabaseCheck{}), health.Register("DebugMode", health.DebugModeCheck{Expected: false})}
+			}),
+		},
+		Middleware: func(m *laravel.Middleware, _ *config.Config) {
+			m.Global.Append(blogmiddleware.Preview{})
+			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(blogmiddleware.NoStore{})
+		},
+		Commands: []laravel.Command{&commands.Fixtures{}},
+	}
+}

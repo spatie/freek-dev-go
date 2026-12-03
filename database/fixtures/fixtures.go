@@ -1,0 +1,32 @@
+package fixtures
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/spatie/freek-dev-go/services"
+	"go.laravel.com/db"
+)
+
+func Create(ctx context.Context) error {
+	if !services.From(ctx).Fixture || services.From(ctx).ReadOnly {
+		return fmt.Errorf("fixture creation requires BLOG_DISPOSABLE=true and BLOG_READONLY=false")
+	}
+	for _, sql := range []string{
+		`CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, slug TEXT NOT NULL, text TEXT, html TEXT, author TEXT NOT NULL DEFAULT 'Freek Van der Herten', publish_date DATETIME, published BOOLEAN NOT NULL DEFAULT FALSE, archived BOOLEAN NOT NULL DEFAULT FALSE, original_content BOOLEAN NOT NULL DEFAULT FALSE, external_url TEXT, submitted_by_user_id INTEGER, shared_tweet_url TEXT, shared_tweet_text TEXT, shared_tweet_author TEXT, series_slug TEXT, related_post_ids JSON, embedding JSON, preview_secret TEXT NOT NULL DEFAULT '', created_at DATETIME, updated_at DATETIME)`,
+		`CREATE TABLE IF NOT EXISTS tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name JSON NOT NULL, slug JSON NOT NULL, type TEXT, order_column INTEGER, created_at DATETIME, updated_at DATETIME)`,
+		`CREATE TABLE IF NOT EXISTS taggables (tag_id INTEGER NOT NULL, taggable_id INTEGER NOT NULL, taggable_type TEXT NOT NULL, PRIMARY KEY(tag_id, taggable_id, taggable_type))`,
+		`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, password TEXT NOT NULL, remember_token TEXT, email_verified_at DATETIME, twitter_handle TEXT, created_at DATETIME, updated_at DATETIME)`,
+		`CREATE TABLE IF NOT EXISTS newsletter_campaigns (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, slug TEXT NOT NULL, edition_number INTEGER NOT NULL, web_view_html TEXT NOT NULL, sent_at DATETIME NOT NULL)`,
+		`CREATE TABLE IF NOT EXISTS newsletter_testimonials (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, author_name TEXT NOT NULL, author_title TEXT, author_url TEXT, avatar_url TEXT, is_active BOOLEAN NOT NULL DEFAULT FALSE, sort_order INTEGER NOT NULL DEFAULT 0)`,
+		`CREATE TABLE IF NOT EXISTS talks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, location TEXT NOT NULL, presented_at DATETIME NOT NULL, video_link TEXT, slides_link TEXT, joindin_link TEXT)`,
+		`CREATE TABLE IF NOT EXISTS videos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, text TEXT NOT NULL, embed TEXT NOT NULL, html TEXT, created_at DATETIME)`,
+		`CREATE TABLE IF NOT EXISTS links (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, title TEXT NOT NULL, slug TEXT NOT NULL, text TEXT, url TEXT NOT NULL, status TEXT NOT NULL, publish_date DATETIME, created_at DATETIME)`,
+		`CREATE TABLE IF NOT EXISTS ads (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT, html TEXT, starts_at DATETIME NOT NULL, ends_at DATETIME NOT NULL, display_on_url TEXT)`,
+	} {
+		if _, err := db.Exec(ctx, sql); err != nil {
+			return err
+		}
+	}
+	return nil
+}

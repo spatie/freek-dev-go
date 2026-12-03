@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v go >/dev/null || [[ "$(go env GOVERSION)" != go1.27.* ]]; then
+    mkdir -p .amp/in/orb-backup "$HOME/.local/share/spatie-go" "$HOME/.local/bin"
+    archive=.amp/in/orb-backup/go1.27.4.linux-amd64.tar.gz
+    curl --compressed -fsSL https://go.dev/dl/go1.27.4.linux-amd64.tar.gz -o "$archive"
+    echo "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840  $archive" | sha256sum --check
+    tar -C "$HOME/.local/share/spatie-go" -xzf "$archive"
+    ln -sf "$HOME/.local/share/spatie-go/go/bin/go" "$HOME/.local/bin/go"
+    ln -sf "$HOME/.local/share/spatie-go/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+fi
+
+export PATH="$HOME/.local/bin:$PATH"
+go version
+go mod download
+npm ci --no-audit --no-fund
+npm run build
+go build -o storage/freek-dev-go .
