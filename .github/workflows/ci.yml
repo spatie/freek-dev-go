@@ -18,8 +18,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run build
+      - run: npm test
       - run: go mod tidy -diff
       - run: go mod verify
       - run: test -z "$(gofmt -l .)"
