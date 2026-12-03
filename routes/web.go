@@ -16,6 +16,7 @@ import (
 	"github.com/spatie/freek-dev-go/handlers/posts"
 	"github.com/spatie/freek-dev-go/handlers/sessions"
 	"github.com/spatie/freek-dev-go/handlers/sitemaps"
+	"github.com/spatie/freek-dev-go/handlers/submissions"
 	blogmiddleware "github.com/spatie/freek-dev-go/middleware"
 	"github.com/spatie/freek-dev-go/resources"
 )
@@ -60,10 +61,18 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/password/email", passwords.Store)
 	route.Get("/password/reset/{token}", passwords.Edit).Name("password.reset")
 	route.Post("/password/reset", passwords.Update)
-	for path, view := range map[string]string{"/register": "register", "/newsletter/recommend": "newsletter-recommend"} {
-		route.Get(path, page(view))
+	route.Get("/register", page("register"))
+	route.Get("/newsletter/recommend", submissions.TestimonialForm)
+	route.Post("/newsletter/recommend", submissions.Testimonial)
+	route.Get("/community/thanks", page("link-thanks"))
+	route.Middleware(auth.Authenticate{}).Get("/community/link/create", submissions.LinkForm)
+	route.Middleware(auth.Authenticate{}).Post("/community/link/create", submissions.Link)
+	for _, action := range []string{"approve", "reject", "approve-and-create-post"} {
+		route.Get("/links/{link}/"+action, submissions.Moderate).Name("link." + action)
+		if action != "approve-and-create-post" {
+			route.Get("/testimonials/{testimonial}/"+action, submissions.Moderate).Name("testimonial." + action)
+		}
 	}
-	route.Get("/community/link/create", func(r *web.Request) *web.Response { return web.Redirect("/login") })
 	protected := route.Middleware(auth.Authenticate{}, admin.Authorize{})
 	for _, path := range []string{"/admin", "/admin/dashboard"} {
 		protected.Get(path, func(r *web.Request) *web.Response { return web.Redirect("/admin/posts") })
@@ -80,11 +89,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	protected.Post("/admin/{resource}/{id}", admin.Save)
 	protected.Post("/admin/{resource}/{id}/delete", admin.Delete)
 	protected.Post("/admin/{resource}/{id}/{action}", admin.Action)
-	for _, path := range []string{"/newsletter/recommend", "/admin/{path...}"} {
-		route.Post(path, func(r *web.Request) *web.Response {
-			return web.Text("Writes are not enabled in this read-only preview.").WithStatus(403)
-		})
-	}
+	route.Post("/admin/{path...}", func(r *web.Request) *web.Response {
+		return web.Text("Writes are not enabled in this read-only preview.").WithStatus(403)
+	})
 }
 
 func page(name string) web.Handler {

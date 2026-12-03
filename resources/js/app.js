@@ -1,22 +1,22 @@
 import './admin.js';
 
-const testimonialForm = document.querySelector('[data-testimonial-form]');
-if (testimonialForm) {
-  testimonialForm.addEventListener('submit', event => {
-    if (testimonialForm.getAttribute('aria-busy') === 'true') {
+const submissionForm = document.querySelector('[data-testimonial-form]') || document.querySelector('[data-link-form]');
+if (submissionForm) {
+  const button = submissionForm.querySelector('button[type="submit"]');
+  const label = button.textContent;
+  submissionForm.addEventListener('submit', event => {
+    if (submissionForm.getAttribute('aria-busy') === 'true') {
       event.preventDefault();
       return;
     }
-    testimonialForm.setAttribute('aria-busy', 'true');
-    const button = testimonialForm.querySelector('button[type="submit"]');
+    submissionForm.setAttribute('aria-busy', 'true');
     button.disabled = true;
     button.textContent = 'Submitting…';
   });
   window.addEventListener('pageshow', () => {
-    testimonialForm.removeAttribute('aria-busy');
-    const button = testimonialForm.querySelector('button[type="submit"]');
+    submissionForm.removeAttribute('aria-busy');
     button.disabled = false;
-    button.textContent = 'Submit recommendation';
+    button.textContent = label;
   });
 }
 

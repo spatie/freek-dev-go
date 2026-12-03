@@ -2,7 +2,9 @@
 {% block title %}Recommend this newsletter - Freek Van der Herten's blog on Laravel, PHP and AI{% endblock %}
 {% block content %}
 <div class="markup mb-8"><h1>Recommend this newsletter</h1><p>If my newsletter has helped you learn something or stay up to date, I'd appreciate a short recommendation. Tell other developers why it's worth subscribing. Approved recommendations appear on the <a href="/newsletter">newsletter page</a>.</p></div>
+{% if not submissions %}<p role="status" class="text-sm text-gray-500 mb-6">Recommendations are disabled in this preview.</p>{% endif %}
 <form method="post" action="/newsletter/recommend" enctype="multipart/form-data" class="public-form max-w-sm" data-testimonial-form>
+  <fieldset{% if not submissions %} disabled{% endif %}>
   {{ csrf_field() }}
   <div class="mb-5"><label for="text" class="block text-sm font-medium mb-1.5">Why would you recommend this newsletter?</label>
     <textarea id="text" name="text" rows="3" required maxlength="500" placeholder="e.g. Practical Laravel tips I actually use in my day-to-day work. No fluff."{% if error('text') %} aria-invalid="true" aria-describedby="text-error"{% endif %}>{{ old('text', '') }}</textarea>
@@ -14,7 +16,7 @@
     {% if error(name) %}<p id="{{ name }}-error" role="alert" class="text-sm text-red-800 mt-2">{{ error(name) }}</p>{% endif %}
   </div>
   {% endfor %}
-  <div class="mb-5"><label for="avatar" class="block text-sm font-medium mb-1.5">Photo (optional)</label>
+  {% if uploads %}<div class="mb-5"><label for="avatar" class="block text-sm font-medium mb-1.5">Photo (optional)</label>
     <input id="avatar" type="file" name="avatar" class="peer sr-only" data-testimonial-avatar accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" aria-describedby="avatar-help{% if error('avatar') %} avatar-error{% endif %}"{% if error('avatar') %} aria-invalid="true"{% endif %}>
     <label for="avatar" class="flex items-center gap-3 w-full rounded-md border border-gray-200 bg-white px-3 py-2.5 text-sm cursor-pointer hover:border-gray-400 peer-focus-visible:border-gray-900 peer-focus-visible:ring-1 peer-focus-visible:ring-gray-900">
       <img data-avatar-preview hidden alt="" class="w-8 h-8 rounded-full object-cover">
@@ -22,7 +24,8 @@
     </label>
     <p id="avatar-help" class="text-sm text-gray-500 mt-2">Choose an image up to 1 MB.</p>
     {% if error('avatar') %}<p id="avatar-error" role="alert" class="text-sm text-red-800 mt-2">{{ error('avatar') }}</p>{% endif %}
-  </div>
+  </div>{% else %}<p class="text-sm text-gray-500 mb-5">Photo uploads are disabled in this preview.</p>{% endif %}
   <button type="submit" class="button">Submit recommendation</button>
+  </fieldset>
 </form>
 {% endblock %}

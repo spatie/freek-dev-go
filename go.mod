@@ -8,11 +8,14 @@ require (
 	github.com/nikolalohinski/gonja/v2 v2.10.0
 	github.com/spatie/laravel-feed-go v0.1.0
 	github.com/spatie/laravel-health-go v0.1.1
+	github.com/spatie/laravel-mailcoach-mailer-go v0.1.1
 	github.com/spatie/laravel-markdown-go v0.1.2
+	github.com/spatie/laravel-medialibrary-go v0.1.0
 	github.com/spatie/laravel-responsecache-go v0.1.0
 	github.com/spatie/laravel-sitemap-go v0.1.0
 	github.com/spatie/laravel-tags-go v0.1.2
 	go.laravel.com v0.1.1
+	golang.org/x/image v0.48.0
 )
 
 require (
@@ -53,8 +56,11 @@ require (
 	github.com/shirou/gopsutil/v4 v4.26.11 // indirect
 	github.com/sirupsen/logrus v1.9.3 // indirect
 	github.com/spatie/crawler-go v0.1.0 // indirect
+	github.com/spatie/image-go v0.1.0 // indirect
+	github.com/spatie/image-optimizer-go v0.1.0 // indirect
 	github.com/spatie/laravel-translatable-go v0.1.1 // indirect
 	github.com/spatie/robots-txt-go v0.1.0 // indirect
+	github.com/spatie/temporary-directory-go v0.1.0 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	github.com/yuin/goldmark v1.8.7 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect

@@ -35,6 +35,11 @@ func Presentation(r *web.Request) (map[string]any, error) {
 		return nil, err
 	}
 	if err == nil {
+		avatar, err := TestimonialAvatar(r, testimonial)
+		if err != nil {
+			return nil, err
+		}
+		testimonial.AvatarURL = &avatar
 		data["testimonial"] = testimonial
 	}
 	return data, nil

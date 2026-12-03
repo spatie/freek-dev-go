@@ -16,6 +16,9 @@ type Services struct {
 	Experimental   bool
 	PasswordResets bool
 	Uploads        bool
+	Submissions    bool
+	Moderation     bool
+	Notifications  bool
 	TrackedDomains []string
 	AssetURL       string
 	HealthSecret   string
@@ -28,6 +31,9 @@ func New(env *config.Env, app *laravel.App) Services {
 		Experimental:   env.Bool("BLOG_EXPERIMENTAL", false),
 		PasswordResets: env.Bool("BLOG_PASSWORD_RESETS", false),
 		Uploads:        env.Bool("BLOG_UPLOADS", false),
+		Submissions:    env.Bool("BLOG_SUBMISSIONS", false),
+		Moderation:     env.Bool("BLOG_MODERATION", false),
+		Notifications:  env.Bool("BLOG_NOTIFICATIONS", false),
 		TrackedDomains: env.List("UTM_TRACKED_DOMAINS"),
 		AssetURL:       strings.TrimRight(env.String("OBJECT_STORAGE_URL", ""), "/"),
 		HealthSecret:   env.String("OH_DEAR_HEALTH_CHECK_SECRET", ""),
@@ -36,6 +42,9 @@ func New(env *config.Env, app *laravel.App) Services {
 }
 
 func Validate(env *config.Env) error {
+	if env.Bool("BLOG_NOTIFICATIONS", false) && !env.Bool("BLOG_DISPOSABLE", false) && env.String("MAIL_MAILER", "log") == "log" {
+		return fmt.Errorf("submission notifications require a real mail transport outside disposable fixtures")
+	}
 	if env.Bool("BLOG_PASSWORD_RESETS", false) && !env.Bool("BLOG_DISPOSABLE", false) && env.String("MAIL_MAILER", "log") == "log" {
 		return fmt.Errorf("password resets require a real mail transport outside disposable fixtures")
 	}

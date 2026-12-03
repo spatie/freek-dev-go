@@ -364,7 +364,7 @@ func Save(r *web.Request) *web.Response {
 			values["send_automated_tweet"] = false
 		}
 		if input.Intent == "schedule" {
-			scheduled, err := nextPublishDate(r)
+			scheduled, err := services.NextPublishDate(r)
 			if err != nil {
 				return web.Fail(err)
 			}
@@ -492,6 +492,14 @@ func Delete(r *web.Request) *web.Response {
 
 func destroy(ctx context.Context, resource Resource, ids []int64) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
+		if resource.Slug == "newsletter-testimonials" {
+			for _, id := range ids {
+				if err := services.DeleteTestimonial(ctx, id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
 		if resource.Slug == "posts" {
 			for _, id := range ids {
 				owner := models.Post{ID: id}
