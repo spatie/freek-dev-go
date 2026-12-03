@@ -13,6 +13,7 @@ import (
 type Services struct {
 	ReadOnly       bool
 	Fixture        bool
+	Experimental   bool
 	TrackedDomains []string
 	AssetURL       string
 	HealthSecret   string
@@ -22,6 +23,7 @@ func New(env *config.Env, app *laravel.App) Services {
 	s := Services{
 		ReadOnly:       env.Bool("BLOG_READONLY", true),
 		Fixture:        env.Bool("BLOG_DISPOSABLE", false),
+		Experimental:   env.Bool("BLOG_EXPERIMENTAL", false),
 		TrackedDomains: env.List("UTM_TRACKED_DOMAINS"),
 		AssetURL:       strings.TrimRight(env.String("OBJECT_STORAGE_URL", ""), "/"),
 		HealthSecret:   env.String("OH_DEAR_HEALTH_CHECK_SECRET", ""),
@@ -36,8 +38,8 @@ func Validate(env *config.Env) error {
 			return fmt.Errorf("disposable mode requires a non-production SQLite fixture database")
 		}
 	}
-	if !env.Bool("BLOG_READONLY", true) && !env.Bool("BLOG_DISPOSABLE", false) {
-		return fmt.Errorf("writes are allowed only in disposable fixture mode during the Go preview")
+	if !env.Bool("BLOG_READONLY", true) && !env.Bool("BLOG_DISPOSABLE", false) && !env.Bool("BLOG_EXPERIMENTAL", false) {
+		return fmt.Errorf("writes require disposable fixture mode or explicitly enabled experimental mode")
 	}
 	return env.Err()
 }

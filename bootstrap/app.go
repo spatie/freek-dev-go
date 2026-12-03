@@ -60,6 +60,7 @@ func Options() laravel.Options {
 			m.Global.Append(blogmiddleware.Preview{})
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(blogmiddleware.NoStore{})
+			m.Web.Append(blogmiddleware.ExperimentalWrites{})
 		},
 		Commands: []laravel.Command{&commands.Fixtures{}},
 	}

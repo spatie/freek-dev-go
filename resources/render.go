@@ -104,6 +104,7 @@ func Render(r *web.Request, name string, data map[string]any) *web.Response {
 	context := exec.NewContext(map[string]any{
 		"path":           r.URL.Path,
 		"readonly_copy":  true,
+		"experimental":   services.From(r).Experimental,
 		"page_canonical": base + r.URL.Path,
 		"url": func(value string) string {
 			if value == "" {
@@ -128,7 +129,16 @@ func Render(r *web.Request, name string, data map[string]any) *web.Response {
 			}
 			return ""
 		},
-		"error": func(string) string { return "" },
+		"error": func(field string) string {
+			if r.HasSession() {
+				for _, failure := range r.Session().Errors("") {
+					if failure.Field == field && len(failure.Messages) > 0 {
+						return failure.Messages[0]
+					}
+				}
+			}
+			return ""
+		},
 		"session": func(name string) any {
 			if r.HasSession() {
 				return r.Session().Get(name)
@@ -158,6 +168,20 @@ func Render(r *web.Request, name string, data map[string]any) *web.Response {
 			return exec.AsSafeValue(result), nil
 		},
 	})
+	if r.HasSession() {
+		errors := map[string][]string{}
+		for _, failure := range r.Session().Errors("") {
+			errors[failure.Field] = failure.Messages
+		}
+		context.Set("errors", errors)
+		if strings.HasPrefix(name, "admin.") {
+			messages := map[string]string{}
+			for field, failures := range errors {
+				messages[field] = strings.Join(failures, " ")
+			}
+			context.Set("errors", messages)
+		}
+	}
 	context.Update(exec.NewContext(normalized))
 	body, err := t.ExecuteToString(context)
 	if err != nil {

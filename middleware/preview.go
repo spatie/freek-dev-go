@@ -5,8 +5,10 @@ import (
 	"strings"
 
 	responsecache "github.com/spatie/laravel-responsecache-go"
+	"go.laravel.com/auth"
 	"go.laravel.com/web"
 
+	"github.com/spatie/freek-dev-go/models"
 	"github.com/spatie/freek-dev-go/services"
 )
 
@@ -22,6 +24,20 @@ func (Preview) Handle(r *web.Request, next web.Next) *web.Response {
 }
 
 type NoStore struct{}
+
+type ExperimentalWrites struct{}
+
+func (ExperimentalWrites) Handle(r *web.Request, next web.Next) *web.Response {
+	if services.From(r).Experimental && r.Method != http.MethodGet && r.Method != http.MethodHead && r.URL.Path != "/login" {
+		if err := auth.Authenticated(r); err != nil {
+			return web.Fail(err)
+		}
+		if err := auth.Authorize(r, models.ManageBlog()); err != nil {
+			return web.Fail(err).WithHeader("Cache-Control", "private, no-store")
+		}
+	}
+	return next(r)
+}
 
 func (NoStore) Handle(r *web.Request, next web.Next) *web.Response {
 	return next(r).WithHeader("Cache-Control", "private, no-store")

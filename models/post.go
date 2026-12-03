@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"time"
 
+	tags "github.com/spatie/laravel-tags-go"
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 )
@@ -28,9 +30,11 @@ type Post struct {
 	RelatedPostIDs    *db.JSON[[]int64]   `json:"related_post_ids" db:"related_post_ids"`
 	Embedding         *db.JSON[[]float64] `json:"-"`
 	PreviewSecret     string              `json:"-"`
+	Tags              []tags.Tag          `json:"tags,omitzero" model:"morph_to_many,name=taggable"`
 }
 
-func (p Post) Path() string { return fmt.Sprintf("/%d-%s", p.ID, p.Slug) }
+func (p Post) Path() string    { return fmt.Sprintf("/%d-%s", p.ID, p.Slug) }
+func (Post) MorphName() string { return `App\Models\Post` }
 
 func Published() *model.Builder[Post] {
 	return model.Query[Post]().Where("published", "=", true).Where("archived", "=", false).
@@ -45,6 +49,13 @@ type User struct {
 	RememberToken   *string    `json:"-"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	TwitterHandle   *string    `json:"twitter_handle"`
+	Admin           bool       `json:"admin"`
+}
+
+func (User) MorphName() string { return `App\Models\User` }
+
+func ManageBlog() auth.Ability[User] {
+	return func(user *User) error { return auth.Allow(user.Email == "freek@spatie.be") }
 }
 
 type NewsletterCampaign struct {

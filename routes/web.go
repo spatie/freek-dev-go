@@ -2,14 +2,17 @@ package routes
 
 import (
 	responsecache "github.com/spatie/laravel-responsecache-go"
+	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"github.com/spatie/freek-dev-go/handlers/admin"
 	"github.com/spatie/freek-dev-go/handlers/feeds"
 	"github.com/spatie/freek-dev-go/handlers/newsletter"
 	"github.com/spatie/freek-dev-go/handlers/pages"
 	"github.com/spatie/freek-dev-go/handlers/posts"
+	"github.com/spatie/freek-dev-go/handlers/sessions"
 	blogmiddleware "github.com/spatie/freek-dev-go/middleware"
 	"github.com/spatie/freek-dev-go/resources"
 )
@@ -44,13 +47,29 @@ func Public(route *routing.Router, cfg *config.Config) {
 }
 
 func Web(route *routing.Router, cfg *config.Config) {
-	for path, view := range map[string]string{"/login": "login", "/register": "register", "/password/reset": "password-email", "/newsletter/recommend": "newsletter-recommend"} {
+	route.Get("/login", sessions.Create).Name("login")
+	route.Post("/login", sessions.Store)
+	route.Post("/logout", sessions.Destroy)
+	route.Post("/register", sessions.Register)
+	for path, view := range map[string]string{"/register": "register", "/password/reset": "password-email", "/newsletter/recommend": "newsletter-recommend"} {
 		route.Get(path, page(view))
 	}
 	route.Get("/community/link/create", func(r *web.Request) *web.Response { return web.Redirect("/login") })
-	route.Get("/admin", func(r *web.Request) *web.Response { return web.Redirect("/login") })
-	route.Get("/admin/{path...}", func(r *web.Request) *web.Response { return web.Redirect("/login") })
-	for _, path := range []string{"/login", "/register", "/newsletter/recommend", "/admin/{path...}"} {
+	protected := route.Middleware(auth.Authenticate{}, admin.Authorize{})
+	for _, path := range []string{"/admin", "/admin/dashboard"} {
+		protected.Get(path, func(r *web.Request) *web.Response { return web.Redirect("/admin/posts") })
+	}
+	protected.Post("/admin/markdown-preview", admin.Markdown)
+	protected.Get("/admin/search", admin.Search)
+	protected.Get("/admin/{resource}", admin.Index)
+	protected.Get("/admin/{resource}/create", admin.Form)
+	protected.Get("/admin/{resource}/{id}/edit", admin.Form)
+	protected.Post("/admin/{resource}", admin.Save)
+	protected.Post("/admin/{resource}/bulk-delete", admin.BulkDelete)
+	protected.Post("/admin/{resource}/{id}", admin.Save)
+	protected.Post("/admin/{resource}/{id}/delete", admin.Delete)
+	protected.Post("/admin/{resource}/{id}/{action}", admin.Action)
+	for _, path := range []string{"/newsletter/recommend", "/admin/{path...}"} {
 		route.Post(path, func(r *web.Request) *web.Response {
 			return web.Text("Writes are not enabled in this read-only preview.").WithStatus(403)
 		})

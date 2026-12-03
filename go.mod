@@ -6,8 +6,8 @@ require (
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/nikolalohinski/gonja/v2 v2.10.0
 	github.com/spatie/laravel-feed-go v0.1.0
-	github.com/spatie/laravel-health-go v0.1.0
-	github.com/spatie/laravel-markdown-go v0.1.0
+	github.com/spatie/laravel-health-go v0.1.1
+	github.com/spatie/laravel-markdown-go v0.1.2
 	github.com/spatie/laravel-responsecache-go v0.1.0
 	github.com/spatie/laravel-tags-go v0.1.2
 	go.laravel.com v0.1.1

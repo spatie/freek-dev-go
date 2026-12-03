@@ -1,8 +1,8 @@
 {% extends 'blog::admin.layout' %}
-{% from 'blog::admin.components' import action %}
 {% block title %}{{ resource.label }}{% endblock %}
 {% block content %}
-<div class="admin-page-heading"><div><h1>{{ resource.label }}</h1><p>{{ count }} records</p></div><a class="admin-button admin-primary" href="/admin/{{ resource.slug }}/create">Create {{ resource.singular }}</a></div>
+{% from 'blog::admin.components' import action with context %}
+<div class="admin-page-heading"><div><h1>{{ resource.label }}</h1><p>{{ count }} {{ 'record' if count == 1 else 'records' }}</p></div><a class="admin-button admin-primary" href="/admin/{{ resource.slug }}/create">Create {{ resource.singular }}</a></div>
 <section class="admin-panel">
   <form class="admin-filters" method="get">
     {% if resource.searchable %}<label for="table-search">Search {{ resource.label|lower }}<input type="search" id="table-search" name="q" value="{{ listing.q }}"></label>{% endif %}
@@ -16,6 +16,7 @@
       {% if cell.name in ['published','original_content','external_url','is_active'] %}<span class="admin-boolean {{ 'is-yes' if cell.value else '' }}">{{ '✓ Yes' if cell.value else '— No' }}</span>
       {% elif cell.name in ['status','formatted_type'] %}<span class="admin-badge" data-status="{{ cell.value|lower }}">{{ cell.value }}</span>
       {% elif cell.name == 'avatar_url' %}{% if cell.value %}<img class="admin-avatar" src="{{ cell.value }}" alt="" referrerpolicy="no-referrer">{% else %}—{% endif %}
+      {% elif cell.name in ['publish_date','created_at','starts_at','ends_at','presented_at'] %}{{ cell.value[:19]|replace('T',' ') if cell.value else '—' }}
       {% elif loop.index == 1 %}<a href="/admin/{{ resource.slug }}/{{ item.id }}/edit" title="{{ cell.value }}">{{ cell.value }}</a>
       {% else %}{{ cell.value }}{% endif %}
     </td>{% endfor %}<td><div class="admin-row-actions">{% if item.preview %}<a href="{{ item.preview }}" target="_blank" rel="noopener noreferrer">Preview ↗</a>{% endif %}{% if resource.slug == 'posts' %}{{ action('/admin/posts/' ~ item.id ~ '/schedule','Schedule') }}{% endif %}<a href="/admin/{{ resource.slug }}/{{ item.id }}/edit">Edit<span class="sr-only"> record {{ item.id }}</span></a></div></td></tr>{% else %}<tr><td colspan="{{ columns|length + 2 }}" class="admin-empty">{% if listing.q %}No matching records. Try another search or reset the filters.{% else %}No {{ resource.label|lower }} yet. Create a {{ resource.singular }} to get started.{% endif %}</td></tr>{% endfor %}</tbody>

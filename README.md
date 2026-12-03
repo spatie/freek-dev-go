@@ -1,6 +1,6 @@
 # Freek.dev Go preview
 
-An unfinished, read-only port of freek.dev to Laravel for Go. This is not the active blog and is not ready to replace it.
+An experimental port of freek.dev to Laravel for Go. This is not the active blog and is not ready to replace it.
 
 The PHP application defines behavior and design. The Rust port supplies the current HTML, styles, scripts, assets, and porting fixtures. Gonja renders the existing Jinja templates with autoescaping enabled, so porting the backend does not require a frontend rewrite.
 
@@ -23,10 +23,11 @@ The fixture command creates an empty, disposable SQLite schema. It does not impo
 ## Safety boundary
 
 - Read-only mode is the default. HTTP writes are rejected and database connections use MySQL session read-only transactions or SQLite `query_only`.
-- Writable mode requires `BLOG_DISPOSABLE=true`, a SQLite database path containing `fixture`, and an environment other than `production`.
+- Local writable mode requires `BLOG_DISPOSABLE=true`, a SQLite database path containing `fixture`, and an environment other than `production`.
+- Freek explicitly approved the Cloud experiment using the existing database with normal read/write access. It requires `BLOG_EXPERIMENTAL=true` and `BLOG_READONLY=false`. Only `freek@spatie.be` may log in or make web writes in this mode. Admin edits affect the live blog database.
 - No application migrations are registered. Never run generic migrations against the PHP migration ledger.
 - Sessions, response caching, and other application cache entries use memory. The preview uses its own session cookie name.
-- Subscription forms cannot contact the live Mailcoach list. Authentication, moderation, and other submissions are not implemented.
+- Subscription forms cannot contact the live Mailcoach list. Mail uses the log transport, and experimental post saves disable automated tweets. No workers, scheduled tasks, backups, edge purges or other background writes run.
 - Responses carry `X-Robots-Tag: noindex, nofollow`. The preview's robots file disallows all crawling.
 - No production credentials are included. Use a separate bucket-scoped read-only key when object storage is connected.
 
@@ -34,7 +35,9 @@ The fixture command creates an empty, disposable SQLite schema. It does not impo
 
 Public posts, original posts, draft-secret visibility, tags, topics, search, archives, uses, community links, music, speaking, static pages, newsletter archives, active testimonials, and page-specific advertisements have read paths. The three Atom feeds use Spatie Feed. Tags, Markdown, response caching, and health checks use their Spatie Go packages. Guest pages use five-minute shared caching and 60-second browser caching. Forms and search use `no-store`.
 
-Still missing are the admin, authentication, registration and password resets, submissions and signed moderation, MCP, media uploads and object-storage delivery, sitemap and full SEO/OG behavior, embeddings, GA4 popularity refresh, durable edge-purge retries, server ticks, backups, suspicious-login reporting, and production health integrations. Permission, Media Library, Sitemap, CSP, Schedule Monitor, and Ray still need integration.
+Login, logout, remember-me sessions, login throttling and admin resource editing are implemented. Posts support Markdown, tags, draft previews and Brussels scheduling. Links support approval, rejection and conversion to scheduled draft posts without email. The admin also edits ads, tags, talks, videos, testimonials and users, with search and bulk deletion. Registration is available only in disposable local mode, not the Cloud experiment.
+
+Still missing are password resets, public submissions and signed moderation, MCP, media uploads, automatic tweet loading, admin analytics/newsletter generation, sitemap and full SEO/OG behavior, embeddings, GA4 popularity refresh, durable edge-purge retries, server ticks, backups, suspicious-login reporting, and production health integrations. Permission, Media Library, Sitemap, CSP, Schedule Monitor, and Ray still need integration.
 
 Templates for unfinished features have been retained as porting inputs, not as evidence that those features work. Only a subset of the PHP and Rust tests has been ported. Pixel parity is not yet established. A small public-content fixture cannot reproduce production's topics, popular posts, campaigns, or random testimonials.
 
@@ -48,11 +51,11 @@ The Flare team is building its Go client. This app does not implement a separate
 
 The separate Laravel Cloud app is `freek.dev (Go)`, with a `preview` environment on this repository's `main` branch. It has no custom domain. Push-to-deploy, deploy hooks and the scheduler are disabled. Deploy and post-deploy commands are empty, and startup and readiness probes use `/up`.
 
-Cloud detects `go.laravel.com` and builds the app with `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o app .` after building frontend assets. The start command is `./app`. Runtime configuration keeps `BLOG_READONLY=true` and `BLOG_DISPOSABLE=false`.
+Cloud detects `go.laravel.com` and builds the app with `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o app .` after building frontend assets. The start command is `./app`. Runtime configuration uses `BLOG_EXPERIMENTAL=true`, `BLOG_READONLY=false` and `BLOG_DISPOSABLE=false`.
 
-The initial preview uses `DATABASE_URL=sqlite:database/fixtures/public-preview.sqlite`. This bundled, read-only snapshot contains published content imported from public freek.dev pages, not a production database export. Its user records have placeholder emails and unusable passwords. It contains no drafts or production credentials. This makes the Cloud preview independent of the pending SELECT-only database connection. Content coverage is limited, including an empty newsletter archive.
+The initial preview used `DATABASE_URL=sqlite:database/fixtures/public-preview.sqlite`. This bundled, read-only snapshot contains published content imported from public freek.dev pages, not a production database export. Its user records have placeholder emails and unusable passwords. It contains no drafts or production credentials, and remains available for isolated local previews.
 
-Production reads require a verified SELECT-only `DATABASE_URL`, installed securely in the Go environment. Do not attach the production database through the Cloud canvas, which can enable a generic migration command. The PHP migration ledger must remain unchanged. The `object-storage` disk has a separate bucket-scoped read-only key named `freek-dev-go-assets`, not the Rust app's key.
+The Cloud experiment attaches the existing `freek_dev` schema through Laravel Cloud, which supplies the connection credentials without copying them into source or chat. Attaching a database must leave deploy and post-deploy commands empty. Never run migrations or modify the PHP migration ledger. The `object-storage` disk has a separate bucket-scoped read-only key named `freek-dev-go-assets`, not the Rust app's key.
 
 ## Checks
 

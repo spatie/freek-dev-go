@@ -116,10 +116,10 @@ github.com/sirupsen/logrus v1.9.3 h1:dueUQJ1C2q9oE3F7wvmSGAaVtTmUizReu6fjN8uqzbQ
 github.com/sirupsen/logrus v1.9.3/go.mod h1:naHLuLoDiP4jHNo9R0sCBMtWGeIprob74mVsIT4qYEQ=
 github.com/spatie/laravel-feed-go v0.1.0 h1:xipAGpGQg+l6UVup9GkFHVoYaKSemI77SWrtiNP+sSg=
 github.com/spatie/laravel-feed-go v0.1.0/go.mod h1:mHhZGGXCPodW9Ckx5xIcBjuzdZcEBxeYWm9VUnCbxTA=
-github.com/spatie/laravel-health-go v0.1.0 h1:mjvEP1tdYyF/oZilt3l51EEPrjmpN7qaKo9laYk5F6s=
-github.com/spatie/laravel-health-go v0.1.0/go.mod h1:biwCSUrETn70jukOU6UlGPK2r9KHpmqf4cRNEZi1RHs=
-github.com/spatie/laravel-markdown-go v0.1.0 h1:b0vWRspLTwZEXP7tJEReF5D+rD6hd//gV7ntany8aZ4=
-github.com/spatie/laravel-markdown-go v0.1.0/go.mod h1:GUR48aDU5Ha3QmISp8dXJxHvx6o6vUx4Hqb3wIjR3+4=
+github.com/spatie/laravel-health-go v0.1.1 h1:mQjIymyRdFszbz5TwsnCoVKfXjt2YhKqQNfULObqvy8=
+github.com/spatie/laravel-health-go v0.1.1/go.mod h1:biwCSUrETn70jukOU6UlGPK2r9KHpmqf4cRNEZi1RHs=
+github.com/spatie/laravel-markdown-go v0.1.2 h1:5rUTcTvQo2Jt+uv5jwuLaP/vOt4Lbme4T6LyfCCB24o=
+github.com/spatie/laravel-markdown-go v0.1.2/go.mod h1:GUR48aDU5Ha3QmISp8dXJxHvx6o6vUx4Hqb3wIjR3+4=
 github.com/spatie/laravel-responsecache-go v0.1.0 h1:AdXagMEQbhmEyTEGdy/PDiP5VCW06e5d/4NUErkgwxM=
 github.com/spatie/laravel-responsecache-go v0.1.0/go.mod h1:cx8x5AhF28iW5wtlX80/eALlsbP7xmUh3AyHFBW9lpo=
 github.com/spatie/laravel-tags-go v0.1.2 h1:xjVGTEY3zCP1io724GkOTaTILmJZ7mOXaY/ZYrsjvOY=
